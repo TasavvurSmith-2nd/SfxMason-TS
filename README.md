@@ -132,11 +132,11 @@ A production-ready SFX path must demonstrate:
 5. **Sound design:** layering, variation, loops, spatial treatment, and ambience continuity.
 6. **Synchronization:** scene-event timing, timeline validation, and VideoMason event-evidence integration.
 7. **QC:** automated technical checks, semantic review signals, and human approval escalation.
-8. **Integration:** AudioMason mixer handoff, TS-assets storage, and end-to-end render proof.
+8. **Integration:** AudioMason mixer handoff, ResourceMason-TS storage, and end-to-end render proof.
 
 ## Storage and licensing rules
 
-- Store approved outputs and required metadata through the existing pawn-storage / TS-assets contracts; do not introduce a separate storage backend.
+- Store approved outputs and required metadata through the existing StorageMason-TS / ResourceMason-TS contracts; do not introduce a separate storage backend.
 - Check quota before generating or downloading assets.
 - Preserve permanent asset IDs, hashes, source/model versions, and audit records.
 - Never assume a public download is commercially reusable. Verify each recording's exact license and attribution obligations.
