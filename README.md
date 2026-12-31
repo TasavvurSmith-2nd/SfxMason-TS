@@ -1,1 +1,147 @@
-# sfxMason-TS-
+# SfxMason-TS
+
+SfxMason-TS is a modular AI sound effects production engine, designed by TasavvurSmith with ChatGPT as AI development partner.
+
+## Purpose
+
+SfxMason-TS is a provider-independent cinematic sound-design engine. It interprets Director-approved sound events and produces or sources Foley, environmental ambience, object interactions, and cinematic sound effects. It combines AI generation, procedural synthesis, and licensed sound-library retrieval behind replaceable adapters.
+
+It is not a voice/TTS engine, a background-music composer, or the final audio mixer.
+
+## System ownership and integration
+
+- **HyperAutomation-TS** owns the Director, story/scene orchestration, immutable story/dialogue, shared timeline, sound-event schema, routing policy, and event approval.
+- **SfxMason-TS** owns SFX interpretation, generation/sourcing, Foley, procedural synthesis, layering, spatial treatment, SFX-specific quality control, and SFX export.
+- **VideoMason-TS** supplies validated action/physics event evidence and scene-time markers. It does not generate or approve sounds.
+- **AudioMason-TS** receives approved SFX stems and timing/provenance metadata, then performs final audio mixing and master export.
+- **BgmMason-TS** owns background music. SfxMason must not duplicate music composition or generation.
+
+The Director is the only authority for story intent and whether a sound event is approved. SfxMason must not create a competing Director or silently invent sounds.
+
+## Core requirements
+
+| Capability | Requirement |
+|---|---|
+| Scene/event understanding | Interpret approved scene, shot, action, character, prop, location, and environment context. |
+| Sound-event planning | Resolve event type, timing, duration, intensity, perspective, material, and priority. |
+| Foley | Footsteps, clothing, body movement, handling, doors, tools, object movement, and surface contact. |
+| Environmental sound | Rain, wind, thunder, fire, water, traffic, machinery, wildlife, and location ambience. |
+| Cinematic SFX | Whooshes, impacts, crashes, transitions, rumbles, magical/fantastical effects, and designed accents. |
+| Procedural synthesis | Generate repeatable sounds through oscillators, noise, filters, resonators, envelopes, and parameterized recipes. |
+| AI sound generation | Generate sound from text and, where useful, video/action references. |
+| Library retrieval | Search, preview, filter, and reuse licensed/approved recordings with provenance and attribution. |
+| Layering and variation | Combine layers, create non-identical repetitions, manage loops, and avoid obvious repetition. |
+| Spatial audio | Support panning, distance, perspective, occlusion, Doppler-like motion, and environment-aware reverberation where the renderer supports them. |
+| Timeline synchronization | Align sounds to Director-approved event IDs and the shared scene time base. |
+| Quality control | Check clipping, peaks, silence, unwanted noise, duration, timing, relevance, and asset integrity. |
+| Asset management | Preserve stable IDs, hashes, model/source versions, licenses, attribution, and QC evidence. |
+| Export | Deliver SFX stems and machine-readable event/timing manifests to AudioMason-TS. |
+
+## Sound taxonomy
+
+- **Foley and movement:** footsteps by surface/footwear, running, clothing rustle, body movement, hand/object handling, tools, doors, drawers, switches, and contact sounds.
+- **Nature and environment:** rain, wind, thunder, flowing water, waves, fire, insects, birds, and location-specific ambience.
+- **Mechanical and transport:** engines, vehicles, wheels, machinery, alarms, mechanisms, and object movement.
+- **Impacts and destruction:** taps, knocks, hits, falls, breakage, crashes, debris, and material-specific collisions.
+- **Cinematic design:** whooshes, risers, drops, stingers, drones, transitions, magical effects, and stylized accents.
+
+Character dialogue and non-speech vocal performances (laughs, sighs, gasps, groans, cries, and similar voice events) belong to AudioMason-TS. Background music belongs to BgmMason-TS.
+
+## Proposed component architecture
+
+| Component | Responsibility |
+|---|---|
+| scene-event-interpreter | Convert Director-approved scene/action context into typed sound-event requests. |
+| sound-design-director | Select sound category, intensity, perspective, material, duration, and required layers within the approved plan. |
+| sfx-router | Route each request to AI generation, procedural synthesis, or licensed-library retrieval. |
+| ai-sfx-adapters | Provider-neutral adapters for text-to-SFX and video/action-conditioned generation. |
+| procedural-synth | Deterministic DSP synthesis, parameterized sound recipes, and seeded variation. |
+| foley-engine | Footstep, movement, handling, surface-contact, and object-interaction sound design. |
+| sound-library | Search, preview, license filtering, retrieval, and attribution capture for approved recordings. |
+| layering-variation | Layer design, transient shaping, loop construction, and repetition variation. |
+| spatial-audio | Panning, distance, perspective, occlusion, movement, and environment response. |
+| timeline-sync | Convert approved event timestamps into sample-accurate or explicitly bounded audio placements. |
+| sfx-qc | Validate technical quality, event alignment, source integrity, and review requirements. |
+| asset-provenance | Store IDs, hashes, source/model versions, prompts/parameters, licenses, attribution, and QC. |
+| sfx-export | Produce SFX stems, event manifests, and handoff metadata for AudioMason-TS. |
+
+These are proposed logical boundaries, not claims that the modules have been implemented.
+
+## Candidate repositories and research directions
+
+Candidates are references for design patterns and evaluation. They are not approved dependencies. Before adoption, inspect the exact repository, license, model-weight terms, maintenance, runtime/hardware needs, and output quality.
+
+| Candidate | Research use | Intended component |
+|---|---|---|
+| [Leonxlnx/earshot](https://github.com/Leonxlnx/earshot) | Procedural sound effects and Foley variation; shared candidate tracked by HyperAutomation-TS because VideoMason event workflows and SfxMason can both benefit. | Procedural synthesis / Foley |
+| [FoleyCrafter](https://github.com/open-mmlab/FoleyCrafter) | Video-conditioned Foley generation and synchronization research. | AI SFX adapters / timeline sync |
+| [Tango](https://github.com/declare-lab/tango) | Text-to-audio generation research. | AI SFX adapters |
+| [AudioLDM 2](https://github.com/haoheliu/AudioLDM2) | Text/audio-conditioned generation and audio editing research. | AI SFX adapters / repair experiments |
+| [PANNs / AudioSet tagging](https://github.com/qiuqiangkong/audioset_tagging_cnn) | Audio event classification and tagging. | Sound classification / QC assistance |
+| [Pydub](https://github.com/jiaaro/pydub) | Audio slicing, conversion, concatenation, and processing patterns. | Audio processing utilities |
+| [Freesound API](https://freesound.org/docs/api/) | Search and retrieve recordings with source and license metadata. | Sound library |
+| [SoundFile](https://github.com/bastibe/python-soundfile) | Reading/writing audio files and format handling. | Audio I/O |
+
+The shared Earshot candidate must not be independently vendored or declared as a VideoMason dependency. HyperAutomation-TS owns its cross-engine research record and shared sound-event contract. SfxMason may evaluate it through a documented adapter boundary after the audit.
+
+## Shared sound-event contract
+
+A sound request should be traceable to an approved Director event. The planned event record includes:
+
+- event_id, scene_id, and optional shot_id, action_id, character_id, or prop_id;
+- event_type, semantic description, and approved source/trigger evidence;
+- start, optional duration, timing tolerance, and shared timeline reference;
+- optional surface/material, intensity, perspective, distance, spatial position, and variation hints;
+- selected route (AI-generated, procedural, or library);
+- asset ID, source/model version, prompt or synthesis parameters, and deterministic seed where available;
+- license identifier, source URL, creator/attribution text, and any usage restrictions;
+- QC status, warnings, and review/approval state.
+
+VideoMason may provide action/physics evidence such as foot contact, landing, prop collision, door movement, or water interaction. Such evidence does not itself authorize sound. HyperAutomation's Director approves the event and SfxMason processes only approved requests.
+
+## Generation and routing policy
+
+1. Prefer a suitable, already approved and licensed asset when it meets the creative and technical requirements.
+2. Use procedural synthesis for deterministic, repeatable events and parameterized variations.
+3. Use AI generation for complex, distinctive, or difficult-to-source sounds, including video-conditioned Foley where quality justifies it.
+4. Keep each route replaceable; no single model or library should become the architecture.
+5. Do not claim exact physical synchronization when the model only provides approximate timing. Record alignment confidence and route uncertain events for review.
+6. Preserve source prompts, parameters, versions, seeds, and asset hashes to support reproducibility.
+
+## Quality and acceptance criteria
+
+A production-ready SFX path must demonstrate:
+
+- Event coverage: every generated/sourced sound maps to an approved Director event.
+- Timing: event placement is aligned to the shared scene timeline within a declared tolerance.
+- Relevance: the sound matches the approved action, object, material, and environment.
+- Continuity: recurring ambience and repeated objects remain perceptually consistent across adjacent shots.
+- Variation: repeated footsteps/impacts do not sound unnaturally identical unless intentional.
+- Technical integrity: no unintended clipping, corrupt files, excessive silence, or unsupported sample-rate/channel assumptions.
+- Spatial plausibility: distance, direction, movement, and occlusion are respected where requested and supported.
+- Provenance: every sourced asset has verified usage rights and attribution metadata; generated assets retain model/source metadata.
+- Mode enforcement: Visual Only mode produces zero SFX. Story Audio mode produces only approved SFX events.
+- Handoff: AudioMason receives stems, event IDs, timing, provenance, and QC status in a documented package.
+
+## Planned development phases
+
+1. **Foundation:** event schema, Director approval contract, asset/provenance model, and audio handoff contract.
+2. **Library retrieval:** searchable source catalogue, license filters, preview, attribution, and asset reuse.
+3. **Procedural synthesis:** deterministic Foley recipes, impacts, footsteps, movement, and environmental layers.
+4. **AI generation:** text-to-SFX and video/action-conditioned generation adapters.
+5. **Sound design:** layering, variation, loops, spatial treatment, and ambience continuity.
+6. **Synchronization:** scene-event timing, timeline validation, and VideoMason event-evidence integration.
+7. **QC:** automated technical checks, semantic review signals, and human approval escalation.
+8. **Integration:** AudioMason mixer handoff, TS-assets storage, and end-to-end render proof.
+
+## Storage and licensing rules
+
+- Store approved outputs and required metadata through the existing pawn-storage / TS-assets contracts; do not introduce a separate storage backend.
+- Check quota before generating or downloading assets.
+- Preserve permanent asset IDs, hashes, source/model versions, and audit records.
+- Never assume a public download is commercially reusable. Verify each recording's exact license and attribution obligations.
+- Do not store or ship an asset when its rights are unclear or incompatible with the intended project.
+
+## Current status
+
+**Architecture and research plan only.** No candidate model, repository, library, or processing package is approved or claimed integrated. No production SFX generation, synchronization, or QC workflow is claimed implemented.
