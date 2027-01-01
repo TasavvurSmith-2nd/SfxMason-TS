@@ -40,6 +40,10 @@ class SoundEvent:
             raise ValueError("duration_ms must be a positive integer when supplied")
         if isinstance(self.intensity, bool) or not isinstance(self.intensity, (int, float)) or not math.isfinite(self.intensity) or not 0.0 <= self.intensity <= 1.0:
             raise ValueError("intensity must be a finite number between 0 and 1")
+        if type(self.approved) is not bool:
+            raise ValueError("approved must be boolean")
+        if self.source_action_id is not None and (not isinstance(self.source_action_id, str) or not self.source_action_id.strip()):
+            raise ValueError("source_action_id must be a non-empty string when supplied")
 
     def require_approval(self) -> None:
         """Prevent generation of sounds not approved by the Director."""
@@ -58,6 +62,8 @@ class SoundPackage:
             raise ValueError("scene_id is required")
         if not isinstance(self.timeline_id, str) or not self.timeline_id.strip():
             raise ValueError("timeline_id is required")
+        if not isinstance(self.events, tuple) or any(not isinstance(event, SoundEvent) for event in self.events):
+            raise ValueError("events must be a tuple of SoundEvent values")
         if any(event.scene_id != self.scene_id for event in self.events):
             raise ValueError("all events must belong to the package scene")
         ids = [event.event_id for event in self.events]
