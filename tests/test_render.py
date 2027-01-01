@@ -3,8 +3,8 @@ import unittest
 import wave
 from pathlib import Path
 
-from sfxmason.contracts import SoundCategory, SoundEvent
-from sfxmason.render import render_event
+from sfxmason.contracts import SoundCategory, SoundEvent, SoundPackage
+from sfxmason.render import render_event, render_package
 
 
 class RenderTests(unittest.TestCase):
@@ -26,6 +26,17 @@ class RenderTests(unittest.TestCase):
             with self.assertRaises(PermissionError):
                 render_event(event, Path(tmp) / "wind.wav")
 
+
+    def test_package_places_events_on_scene_timeline(self):
+        events = (
+            SoundEvent("one", "scene-1", SoundCategory.FOLEY, "Footstep", 0, 100, 0.5, True),
+            SoundEvent("two", "scene-1", SoundCategory.IMPACT, "Impact", 500, 100, 0.7, True),
+        )
+        package = SoundPackage("scene-1", events)
+        with tempfile.TemporaryDirectory() as tmp:
+            path = render_package(package, Path(tmp) / "scene.wav")
+            with wave.open(str(path), "rb") as wav:
+                self.assertEqual(wav.getnframes(), 14400)
 
 if __name__ == "__main__":
     unittest.main()
