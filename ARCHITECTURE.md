@@ -14,11 +14,11 @@ This is an architecture plan, not proof that a renderer, tests, CI, or productio
 
 ## Purpose and ownership
 
-SfxMason independently generates sound effects, Foley, and ambience for **Director-approved events**. It exports event-aligned stems and provenance/QC manifests for AudioMason.
+SfxMason independently generates sound effects, Foley, and ambience for **Director-approved events**. It exports event-aligned stems and provenance/QC manifests for SpeechMason.
 
 - HyperAutomation-TS / Director owns story and scene decisions, sound-event approval, and the authoritative timeline.
 - SfxMason owns SFX/Foley/ambience design, generation/acquisition, event-specific QC, stems, and provenance.
-- AudioMason owns final mix, dialogue-aware ducking, and master export.
+- SpeechMason owns final mix, dialogue-aware ducking, and master export.
 - BgmMason owns instrumental background music.
 - Video/action analysis may provide evidence, but it cannot independently authorize a sound event.
 
@@ -58,7 +58,7 @@ Technical QC + Event-Relevance Review
 Stem Export + Provenance Manifest
         |
         v
-AudioMason handoff
+SpeechMason handoff
 ```
 
 ## Original module boundaries
@@ -123,7 +123,7 @@ Do not store audio assets or model weights in StorageMason-TS. Use temporary, si
 4. Build original procedural primitives only for suitable effect families.
 5. Design and validate the repo-owned AI-generation / approved-source acquisition path for richer effects.
 6. Add controlled variation, ambience continuity, bounded-memory composition, and export.
-7. Add technical QC, rights/provenance checks, and AudioMason handoff.
+7. Add technical QC, rights/provenance checks, and SpeechMason handoff.
 8. Conduct human listening review for naturalness and event relevance.
 
 ## Acceptance gates
