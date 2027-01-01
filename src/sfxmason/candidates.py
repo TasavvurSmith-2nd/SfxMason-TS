@@ -32,6 +32,10 @@ class MossSoundEffectAdapter:
         num_inference_steps: int = 100,
         cfg_scale: float = 4.0,
     ) -> None:
+        if num_inference_steps <= 0:
+            raise ValueError("num_inference_steps must be a positive integer")
+        if cfg_scale < 0:
+            raise ValueError("cfg_scale must be non-negative")
         self.model_id = model_id
         self.device = device
         self.num_inference_steps = num_inference_steps
