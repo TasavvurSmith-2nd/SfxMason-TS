@@ -32,6 +32,18 @@ class ManifestTests(unittest.TestCase):
         self.assertFalse(data["provenance"]["production_quality_approved"])
         self.assertEqual(data["provenance"]["license_review"], "not_applicable_no_external_asset")
 
+    def test_manifest_rejects_sample_rate_that_breaks_shared_handoff_contract(self):
+        package = SoundPackage("scene-1")
+        with tempfile.TemporaryDirectory() as tmp:
+            for rate in (16000, 48000, 0, True, 24000.0):
+                with self.subTest(rate=rate), self.assertRaisesRegex(ValueError, "24000"):
+                    write_manifest(package, "scene.wav", Path(tmp) / "manifest.json", sample_rate=rate)
+
+    def test_manifest_rejects_empty_audio_path(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            with self.assertRaisesRegex(ValueError, "audio_path"):
+                write_manifest(SoundPackage("scene-1"), "  ", Path(tmp) / "manifest.json")
+
 
 if __name__ == "__main__":
     unittest.main()
