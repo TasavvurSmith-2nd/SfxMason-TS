@@ -33,9 +33,13 @@ class MossSoundEffectAdapter:
         num_inference_steps: int = 100,
         cfg_scale: float = 4.0,
     ) -> None:
-        if not isinstance(num_inference_steps, int) or num_inference_steps <= 0:
+        if not isinstance(model_id, str) or not model_id.strip():
+            raise ValueError("model_id is required")
+        if not isinstance(device, str) or not device.strip():
+            raise ValueError("device is required")
+        if type(num_inference_steps) is not int or num_inference_steps <= 0:
             raise ValueError("num_inference_steps must be a positive integer")
-        if not math.isfinite(cfg_scale) or cfg_scale < 0:
+        if isinstance(cfg_scale, bool) or not isinstance(cfg_scale, (int, float)) or not math.isfinite(cfg_scale) or cfg_scale < 0:
             raise ValueError("cfg_scale must be finite and non-negative")
         self.model_id = model_id
         self.device = device
@@ -45,10 +49,10 @@ class MossSoundEffectAdapter:
 
     @staticmethod
     def validate_request(prompt: str, seconds: float) -> None:
-        if not prompt.strip():
+        if not isinstance(prompt, str) or not prompt.strip():
             raise ValueError("prompt must not be empty")
-        if not 0 < seconds <= 30:
-            raise ValueError("MOSS-SoundEffect duration must be greater than 0 and at most 30 seconds")
+        if isinstance(seconds, bool) or not isinstance(seconds, (int, float)) or not math.isfinite(seconds) or not 0 < seconds <= 30:
+            raise ValueError("MOSS-SoundEffect duration must be finite, greater than 0 and at most 30 seconds")
 
     def _load(self):
         if self._pipeline is None:
