@@ -246,3 +246,21 @@ Official references:
 
 **Updated decision:** MOSS-SoundEffect v2.0 is the only new generative SFX candidate retained in the permissive-license shortlist. The deterministic procedural renderer remains the CI/timing fallback until GPU-generated clips pass real listening tests. Do not claim production-quality SFX yet.
 
+
+
+
+## MOSS candidate adapter implementation
+
+The optional `MossSoundEffectAdapter` is now present in `src/sfxmason/candidates.py`, with a standalone runner at `scripts/moss_sfx_candidate.py`. It uses the upstream `MossSoundEffectPipeline.from_pretrained` API, enforces the model's 30-second maximum, and normalizes generated output to 24 kHz mono 16-bit PCM WAV for downstream AudioMason compatibility.
+
+Core CI tests only validate the request contract and duration limits. They do not import the large model runtime, download weights or claim generation success. Actual inference requires the upstream Python 3.12 / CUDA 12.8 environment and a compatible GPU. Do not wire this candidate into the default scene renderer until generated samples pass listening and timing checks.
+
+Example (on the isolated compatible GPU environment):
+
+```bash
+PYTHONPATH=src python scripts/moss_sfx_candidate.py \
+  --prompt "A heavy axe strikes a tree trunk, followed by a short wooden crack" \
+  --seconds 2.5 \
+  --output ./samples/axe-impact.wav
+```
+
