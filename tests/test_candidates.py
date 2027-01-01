@@ -24,6 +24,8 @@ class MossSFXCandidateTests(unittest.TestCase):
             MossSoundEffectAdapter(num_inference_steps=0)
         with self.assertRaisesRegex(ValueError, "non-negative"):
             MossSoundEffectAdapter(cfg_scale=-0.1)
+        with self.assertRaisesRegex(ValueError, "finite"):
+            MossSoundEffectAdapter(cfg_scale=float("nan"))
 
 
 if __name__ == "__main__":
