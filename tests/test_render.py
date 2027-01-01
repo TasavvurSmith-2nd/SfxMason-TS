@@ -26,12 +26,13 @@ class RenderTests(unittest.TestCase):
             with self.assertRaises(PermissionError):
                 render_event(event, Path(tmp) / "wind.wav")
 
-
-    def test_rejects_non_positive_sample_rate(self):
+    def test_rejects_sample_rate_outside_shared_handoff_contract(self):
         event = SoundEvent("rate", "scene-1", SoundCategory.IMPACT, "Impact", 0, 100, 0.5, True)
         with tempfile.TemporaryDirectory() as tmp:
-            with self.assertRaisesRegex(ValueError, "sample_rate"):
-                render_event(event, Path(tmp) / "bad.wav", sample_rate=0)
+            for rate in (0, 16000, 48000, True, 24000.0):
+                with self.subTest(rate=rate), self.assertRaisesRegex(ValueError, "24000"):
+                    render_event(event, Path(tmp) / "bad.wav", sample_rate=rate)
+                    render_package(SoundPackage("scene-1", (event,)), Path(tmp) / "bad-package.wav", sample_rate=rate)
 
     def test_package_places_events_on_scene_timeline(self):
         events = (
@@ -43,6 +44,7 @@ class RenderTests(unittest.TestCase):
             path = render_package(package, Path(tmp) / "scene.wav")
             with wave.open(str(path), "rb") as wav:
                 self.assertEqual(wav.getnframes(), 14400)
+
 
 if __name__ == "__main__":
     unittest.main()
