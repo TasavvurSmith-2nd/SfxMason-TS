@@ -15,6 +15,8 @@ from .contracts import SoundCategory, SoundEvent, SoundPackage
 
 
 def render_event(event: SoundEvent, output_path: str | Path, *, sample_rate: int = 24000) -> Path:
+    if sample_rate <= 0:
+        raise ValueError("sample_rate must be positive")
     event.require_approval()
     duration_ms = event.duration_ms or 700
     count = max(1, int(sample_rate * duration_ms / 1000))
