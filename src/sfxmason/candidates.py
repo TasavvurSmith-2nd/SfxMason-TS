@@ -1,6 +1,7 @@
 """Optional Apache-2.0 text-to-SFX model candidates."""
 from __future__ import annotations
 
+import math
 import wave
 from dataclasses import dataclass
 from pathlib import Path
@@ -32,10 +33,10 @@ class MossSoundEffectAdapter:
         num_inference_steps: int = 100,
         cfg_scale: float = 4.0,
     ) -> None:
-        if num_inference_steps <= 0:
+        if not isinstance(num_inference_steps, int) or num_inference_steps <= 0:
             raise ValueError("num_inference_steps must be a positive integer")
-        if cfg_scale < 0:
-            raise ValueError("cfg_scale must be non-negative")
+        if not math.isfinite(cfg_scale) or cfg_scale < 0:
+            raise ValueError("cfg_scale must be finite and non-negative")
         self.model_id = model_id
         self.device = device
         self.num_inference_steps = num_inference_steps
