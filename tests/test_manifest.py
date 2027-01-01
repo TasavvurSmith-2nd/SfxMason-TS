@@ -44,6 +44,18 @@ class ManifestTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "audio_path"):
                 write_manifest(SoundPackage("scene-1"), "  ", Path(tmp) / "manifest.json")
 
+    def test_manifest_rejects_invalid_path_and_package_types(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            destination = Path(tmp) / "manifest.json"
+            package = SoundPackage("scene-1")
+            for bad_path in (None, 123, object()):
+                with self.subTest(audio_path=bad_path), self.assertRaisesRegex(ValueError, "audio_path"):
+                    write_manifest(package, bad_path, destination)
+            with self.assertRaisesRegex(ValueError, "output_path"):
+                write_manifest(package, "audio.wav", None)
+            with self.assertRaisesRegex(ValueError, "package"):
+                write_manifest(object(), "audio.wav", destination)
+
 
 if __name__ == "__main__":
     unittest.main()
