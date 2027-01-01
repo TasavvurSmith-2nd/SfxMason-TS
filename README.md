@@ -188,3 +188,32 @@ SFX now writes a versioned JSON handoff manifest containing approved event IDs, 
 **Woosh is not approved for this monetized/commercial production path.** Sony's official repository states that its public model weights are released under CC-BY-NC; the v1.0.0 release repeats that restriction. The inference code's MIT/Apache licensing does not override the non-commercial checkpoint license. Keep Woosh as research-only and do not download, integrate, or ship its public checkpoints for commercial outputs unless a separate commercial license is obtained. Sources: https://github.com/SonyResearch/Woosh and https://github.com/SonyResearch/Woosh/releases/tag/v1.0.0
 
 The next SFX evaluation should prioritize commercially usable licensed sound libraries or a model whose exact checkpoint license explicitly permits the intended commercial use. The procedural renderer remains a test fallback only.
+
+
+## Commercially viable SFX candidate update (2027-01-01)
+
+A stronger candidate has been identified for the next controlled SFX benchmark:
+
+### Stable Audio 3.0 Small SFX — evaluation candidate, not yet integrated
+
+- Stability AI's official model comparison identifies **Stable Audio 3.0 Small SFX** as a 433M-parameter model for sound-effect generation, with outputs up to 120 seconds and CPU/consumer-hardware deployment.
+- Stability AI describes the Stable Audio 3.0 family as trained on licensed and Creative Commons material. The open-weight Small SFX model is governed by the Stability AI Community License, not an unrestricted OSI open-source license.
+- The Community License is available without a license fee to qualifying creators and organizations below USD $1M annual revenue. Above that threshold, an Enterprise license is required. Review the full current agreement and any registration requirements before production use.
+- Benchmark it on the Phase 1 event set: water splash, axe impact, footsteps, wind/forest ambience, cloth movement and cinematic accents. Validate semantic relevance, clean timing, repeatability, artifact rate and CPU runtime before selecting it.
+- No adapter or production inference is claimed yet.
+
+Official references:
+- Model comparison and CPU deployment: https://stability.ai/guides/stable-audio-3-model-comparison-guide
+- Model family and licensed-data statement: https://stability.ai/news-updates/meet-stable-audio-3-the-model-family-built-for-artistic-experimentation-with-open-weight-models
+- License and revenue threshold: https://stability.ai/license
+- Self-hosted licensing and CPU notes: https://stability.ai/explainers/self-hosted-vs-api-generative-audio-choosing-a-deployment-model
+
+### Sonniss GDC 2026 — licensed-library candidate
+
+The official GDC 2026 bundle advertises 7.47 GB+ and 347+ files, royalty-free commercial use and no attribution requirement for synchronized media projects. The bundle license permits use in finished films/videos but prohibits supplying the sound files themselves as a library, sample pack or standalone asset. It also prohibits AI/ML training. Treat the files as a personally licensed source collection, not redistributable repository assets: do not commit the raw bundle to GitHub or copy it into shared/network storage without confirming that the exact license permits that storage arrangement. Each downloaded bundle must retain its own license record.
+
+Official references:
+- Bundle and track-list information: https://gdc.sonniss.com/
+- Current GDC bundle license (version 2.0, effective 27 August 2026): https://sonniss.com/gdc-bundle-license/
+
+**Current decision:** Stable Audio 3.0 Small SFX is the first model candidate to benchmark; Sonniss GDC 2026 is a possible personally licensed fallback library. Neither is integrated or approved until the exact license and output tests pass.
