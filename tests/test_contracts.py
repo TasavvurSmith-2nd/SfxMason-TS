@@ -27,6 +27,11 @@ class SoundContractTests(unittest.TestCase):
             with self.subTest(kwargs=kwargs), self.assertRaises(ValueError):
                 self.make_event(**kwargs)
 
+    def test_approval_and_provenance_fields_are_strict(self):
+        for kwargs in ({"approved": 1}, {"approved": "yes"}, {"source_action_id": "  "}):
+            with self.subTest(kwargs=kwargs), self.assertRaises(ValueError):
+                self.make_event(**kwargs)
+
     def test_package_filters_only_approved_events(self):
         approved = self.make_event()
         pending = self.make_event(event_id="evt-002", approved=False)
@@ -37,9 +42,11 @@ class SoundContractTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             SoundPackage("scene-01", (self.make_event(scene_id="scene-02"),))
 
-    def test_package_requires_nonempty_timeline_identity(self):
+    def test_package_requires_nonempty_timeline_identity_and_typed_events(self):
         with self.assertRaisesRegex(ValueError, "timeline_id"):
             SoundPackage("scene-01", timeline_id="  ")
+        with self.assertRaisesRegex(ValueError, "SoundEvent"):
+            SoundPackage("scene-01", events=("not-an-event",))
 
 
 if __name__ == "__main__":
