@@ -264,3 +264,27 @@ PYTHONPATH=src python scripts/moss_sfx_candidate.py \
   --output ./samples/axe-impact.wav
 ```
 
+
+
+---
+
+## Phase 1 authoritative implementation status — 2027-01-01
+
+This section supersedes any broader future-roadmap wording above for the current implementation phase.
+
+### Locked Phase 1 scope
+
+SfxMason-TS generates approved non-speech sound effects only. It does not generate dialogue, narration, TTS voices, or background music. It must preserve Director-approved event IDs, scene timing, approval state, and provenance in its output handoff.
+
+### Current implementation
+
+- Deterministic procedural PCM WAV renderer for environment, impact, cinematic, and Foley-style timing tests.
+- Scene-timeline package rendering and versioned JSON handoff manifest containing approved events, scene/timeline identifiers, audio format, and provenance.
+- Optional Apache-2.0 MOSS-SoundEffect v2.0 adapter and candidate CLI. The model supports text-to-SFX generation up to 30 seconds at 48 kHz; the adapter normalizes outputs to 24 kHz mono PCM16 for AudioMason compatibility.
+- Unit tests validate event approval, timing/manifest contracts, candidate request limits, and handoff behavior.
+
+### Candidate and quality status
+
+MOSS-SoundEffect v2.0 is the retained generative SFX candidate for controlled GPU evaluation, not a production-approved backend. Its upstream model is a 1.3B-parameter research release and requires an isolated compatible CUDA environment; core CI does not download weights or run inference. The procedural renderer is a deterministic pipeline/timing fallback, not naturalistic Foley or finished production SFX.
+
+No generated SFX is production-approved until real outputs pass listening review for prompt match, naturalness, artifacts, timing, dynamic range, scene fit, and provenance/license checks. Passing unit tests verifies software contracts only.
