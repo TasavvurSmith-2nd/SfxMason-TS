@@ -171,3 +171,8 @@ The Phase 1 branch now includes a deterministic 16-bit PCM WAV prototype rendere
 **Sony AI Woosh** is the first research candidate for text-to-audio sound effects. Its public repository describes T2A generation (Woosh-Flow / Woosh-DFlow), video-to-audio generation, open weights, and CPU/CUDA installation paths. Before integration, audit each checkpoint's specific license, memory/runtime on the intended execution target, and whether generated clips meet timing and naturalness requirements. https://github.com/SonyResearch/Woosh
 
 The current procedural WAV renderer remains a deterministic test fallback only; it is not a substitute for realistic Foley. Candidate integration is gated on repeatable tests for water splash, axe impact, footsteps, wind/forest ambience, cloth movement and cinematic accents.
+
+
+## Phase 1 implementation clarification
+
+The earlier status paragraph above predates the current branch implementation. The Phase 1 branch now contains provider-neutral event/package contracts and a deterministic PCM WAV prototype renderer for approved events. This renderer validates pipeline timing and packaging only; it is not naturalistic Foley and no production AI/library backend is integrated. The renderer must not be described as production SFX generation.
