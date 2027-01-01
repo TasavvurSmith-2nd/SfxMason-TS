@@ -27,6 +27,12 @@ class RenderTests(unittest.TestCase):
                 render_event(event, Path(tmp) / "wind.wav")
 
 
+    def test_rejects_non_positive_sample_rate(self):
+        event = SoundEvent("rate", "scene-1", SoundCategory.IMPACT, "Impact", 0, 100, 0.5, True)
+        with tempfile.TemporaryDirectory() as tmp:
+            with self.assertRaisesRegex(ValueError, "sample_rate"):
+                render_event(event, Path(tmp) / "bad.wav", sample_rate=0)
+
     def test_package_places_events_on_scene_timeline(self):
         events = (
             SoundEvent("one", "scene-1", SoundCategory.FOLEY, "Footstep", 0, 100, 0.5, True),
