@@ -59,6 +59,8 @@ def render_event(event: SoundEvent, output_path: str | Path, *, sample_rate: int
 def render_package(package: SoundPackage, output_path: str | Path, *, sample_rate: int = HANDOFF_SAMPLE_RATE) -> Path:
     """Render approved package events onto one shared scene timeline."""
     _validate_sample_rate(sample_rate)
+    if not package.approved_events():
+        raise ValueError("SFX package must contain at least one approved event to render")
     rendered: list[tuple[int, list[int]]] = []
     end = 0
     with tempfile.TemporaryDirectory() as tmp:
