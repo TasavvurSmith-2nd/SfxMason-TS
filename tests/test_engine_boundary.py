@@ -6,10 +6,9 @@ from src.sfxmason_ts.engine import SfxRequest, SfxCapabilities, SfxArtifact
 
 
 class SfxBoundaryTests(unittest.TestCase):
-    def test_request_rejects_unapproved_event(self):
-        event = SoundEvent("e1", "s1", "rain", "ambience", 0, False)
+    def test_unapproved_event_is_rejected_before_request_creation(self):
         with self.assertRaises(ValueError):
-            SfxRequest(event)
+            SoundEvent("e1", "s1", "rain", "ambience", 0, False)
 
     def test_request_accepts_approved_event(self):
         event = SoundEvent("e1", "s1", "rain", "ambience", 0, True)
