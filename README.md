@@ -10,12 +10,14 @@
 
 These rules govern planning, code, tests, dependencies, documentation and future integrations. Candidate lists are preserved as **REFERENCE ONLY**; their presence does not authorize integration.
 
+**Architecture document:** [ARCHITECTURE.md](./ARCHITECTURE.md) is the current original, CPU-first design. It supersedes any older wording below that might imply candidate adapters, model routers, candidate benchmarking for adoption, or direct provider integration. Candidate tables remain preserved as research references only.
+
 
 SfxMason-TS is a modular AI sound effects production engine, designed by TasavvurSmith with ChatGPT as AI development partner.
 
 ## Purpose
 
-SfxMason-TS is a provider-independent cinematic sound-design engine. It interprets Director-approved sound events and produces or sources Foley, environmental ambience, object interactions, and cinematic sound effects. It combines AI generation, procedural synthesis, and licensed sound-library retrieval behind replaceable adapters.
+SfxMason-TS is a provider-independent cinematic sound-design engine. It interprets Director-approved sound events and produces or sources Foley, environmental ambience, object interactions, and cinematic sound effects. It combines Original synthesis, procedural synthesis, and licensed sound-library retrieval behind replaceable adapters.
 
 It is not a voice/TTS engine, a background-music composer, or the final audio mixer.
 
@@ -39,8 +41,8 @@ The Director is the only authority for story intent and whether a sound event is
 | Environmental sound | Rain, wind, thunder, fire, water, traffic, machinery, wildlife, and location ambience. |
 | Cinematic SFX | Whooshes, impacts, crashes, transitions, rumbles, magical/fantastical effects, and designed accents. |
 | Procedural synthesis | Generate repeatable sounds through oscillators, noise, filters, resonators, envelopes, and parameterized recipes. |
-| AI sound generation | Generate sound from text and, where useful, video/action references. |
-| Library retrieval | Search, preview, filter, and reuse licensed/approved recordings with provenance and attribution. |
+| Original sound-design methods | Generate sound from text and, where useful, video/action references. |
+| Library retrieval | Future source-acquisition capability is gated by user approval and rights verification; no candidate source API is integrated. |
 | Layering and variation | Combine layers, create non-identical repetitions, manage loops, and avoid obvious repetition. |
 | Spatial audio | Support panning, distance, perspective, occlusion, Doppler-like motion, and environment-aware reverberation where the renderer supports them. |
 | Timeline synchronization | Align sounds to Director-approved event IDs and the shared scene time base. |
@@ -90,7 +92,7 @@ Candidates are references for design patterns and evaluation. They are not appro
 | [AudioLDM 2](https://github.com/haoheliu/AudioLDM2) | Text/audio-conditioned generation and audio editing research. | original SFX methods / repair experiments |
 | [PANNs / AudioSet tagging](https://github.com/qiuqiangkong/audioset_tagging_cnn) | Audio event classification and tagging. | Sound classification / QC assistance |
 | [Pydub](https://github.com/jiaaro/pydub) | Audio slicing, conversion, concatenation, and processing patterns. | Audio processing utilities |
-| [Freesound API](https://freesound.org/docs/api/) | Search and retrieve recordings with source and license metadata. | Sound library |
+| [approved external-source research](https://freesound.org/docs/api/) | Search and retrieve recordings with source and license metadata. | Sound library |
 | [SoundFile](https://github.com/bastibe/python-soundfile) | Reading/writing audio files and format handling. | Audio I/O |
 
 The shared Earshot candidate must not be independently vendored or declared as a VideoMason dependency. HyperAutomation-TS owns its cross-engine research record and shared sound-event contract. SfxMason may evaluate it through a documented adapter boundary after the audit.
@@ -103,7 +105,7 @@ A sound request should be traceable to an approved Director event. The planned e
 - event_type, semantic description, and approved source/trigger evidence;
 - start, optional duration, timing tolerance, and shared timeline reference;
 - optional surface/material, intensity, perspective, distance, spatial position, and variation hints;
-- selected route (AI-generated, procedural, or library);
+- selected route (project-generated, procedural, or library);
 - asset ID, source/model version, prompt or synthesis parameters, and deterministic seed where available;
 - license identifier, source URL, creator/attribution text, and any usage restrictions;
 - QC status, warnings, and review/approval state.
@@ -139,7 +141,7 @@ A production-ready SFX path must demonstrate:
 1. **Foundation:** event schema, Director approval contract, asset/provenance model, and audio handoff contract.
 2. **Library retrieval:** searchable source catalogue, license filters, preview, attribution, and asset reuse.
 3. **Procedural synthesis:** deterministic Foley recipes, impacts, footsteps, movement, and environmental layers.
-4. **AI generation:** text-to-SFX and video/action-conditioned generation adapters.
+4. **Original generation methods:** independently authored CPU-first synthesis methods informed by general research ideas; no candidate adapters.
 5. **Sound design:** layering, variation, loops, spatial treatment, and ambience continuity.
 6. **Synchronization:** scene-event timing, timeline validation, and VideoMason event-evidence integration.
 7. **QC:** automated technical checks, semantic review signals, and human approval escalation.
