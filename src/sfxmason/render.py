@@ -9,8 +9,9 @@ import math
 import random
 import wave
 from pathlib import Path
+import tempfile
 
-from .contracts import SoundCategory, SoundEvent
+from .contracts import SoundCategory, SoundEvent, SoundPackage
 
 
 def render_event(event: SoundEvent, output_path: str | Path, *, sample_rate: int = 24000) -> Path:
@@ -44,4 +45,36 @@ def render_event(event: SoundEvent, output_path: str | Path, *, sample_rate: int
         wav.setsampwidth(2)
         wav.setframerate(sample_rate)
         wav.writeframes(b"".join(int(v).to_bytes(2, "little", signed=True) for v in samples))
+    return path
+
+
+def render_package(package: SoundPackage, output_path: str | Path, *, sample_rate: int = 24000) -> Path:
+    """Render approved package events onto one shared scene timeline."""
+    rendered: list[tuple[int, list[int]]] = []
+    end = 0
+    with tempfile.TemporaryDirectory() as tmp:
+        for index, event in enumerate(package.events):
+            if not event.approved:
+                continue
+            path = render_event(event, Path(tmp) / (str(index) + '.wav'), sample_rate=sample_rate)
+            with wave.open(str(path), 'rb') as wav:
+                data = wav.readframes(wav.getnframes())
+                samples = [int.from_bytes(data[i:i+2], 'little', signed=True) for i in range(0, len(data), 2)]
+            start = int(event.start_ms * sample_rate / 1000)
+            rendered.append((start, samples))
+            end = max(end, start + len(samples))
+    mix = [0.0] * end
+    for start, samples in rendered:
+        for i, sample in enumerate(samples):
+            mix[start + i] += sample
+    peak = max((abs(x) for x in mix), default=0.0)
+    scale = min(1.0, 0.95 * 32767 / peak) if peak else 1.0
+    pcm = [max(-32768, min(32767, int(x * scale))) for x in mix]
+    path = Path(output_path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with wave.open(str(path), 'wb') as wav:
+        wav.setnchannels(1)
+        wav.setsampwidth(2)
+        wav.setframerate(sample_rate)
+        wav.writeframes(b''.join(x.to_bytes(2, 'little', signed=True) for x in pcm))
     return path
