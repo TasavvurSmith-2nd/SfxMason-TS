@@ -34,6 +34,16 @@ class RenderTests(unittest.TestCase):
                     render_event(event, Path(tmp) / "bad.wav", sample_rate=rate)
                     render_package(SoundPackage("scene-1", (event,)), Path(tmp) / "bad-package.wav", sample_rate=rate)
 
+    def test_package_without_approved_events_is_rejected(self):
+        unapproved = SoundEvent("pending", "scene-1", SoundCategory.FOLEY,
+                                "Pending footstep", 0, 100, 0.5, False)
+        with tempfile.TemporaryDirectory() as tmp:
+            with self.assertRaisesRegex(ValueError, "at least one approved event"):
+                render_package(SoundPackage("scene-1", (unapproved,)),
+                               Path(tmp) / "empty.wav")
+            with self.assertRaisesRegex(ValueError, "at least one approved event"):
+                render_package(SoundPackage("scene-1", ()), Path(tmp) / "empty.wav")
+
     def test_package_places_events_on_scene_timeline(self):
         events = (
             SoundEvent("one", "scene-1", SoundCategory.FOLEY, "Footstep", 0, 100, 0.5, True),
