@@ -1,4 +1,4 @@
-"""Deterministic prototype SFX synthesizer (16-bit PCM WAV, stdlib only).
+"""Deterministic prototype SFX synthesizer (24 kHz, 16-bit PCM WAV, stdlib only).
 
 This is a testable fallback renderer, not a claim of naturalistic Foley quality.
 Replace/augment it with a validated provider or recorded-library adapter later.
@@ -13,10 +13,16 @@ import tempfile
 
 from .contracts import SoundCategory, SoundEvent, SoundPackage
 
+HANDOFF_SAMPLE_RATE = 24000
 
-def render_event(event: SoundEvent, output_path: str | Path, *, sample_rate: int = 24000) -> Path:
-    if sample_rate <= 0:
-        raise ValueError("sample_rate must be positive")
+
+def _validate_sample_rate(sample_rate: int) -> None:
+    if type(sample_rate) is not int or sample_rate != HANDOFF_SAMPLE_RATE:
+        raise ValueError("Phase 1 SFX output must use 24000 Hz")
+
+
+def render_event(event: SoundEvent, output_path: str | Path, *, sample_rate: int = HANDOFF_SAMPLE_RATE) -> Path:
+    _validate_sample_rate(sample_rate)
     event.require_approval()
     duration_ms = event.duration_ms or 700
     count = max(1, int(sample_rate * duration_ms / 1000))
@@ -50,19 +56,20 @@ def render_event(event: SoundEvent, output_path: str | Path, *, sample_rate: int
     return path
 
 
-def render_package(package: SoundPackage, output_path: str | Path, *, sample_rate: int = 24000) -> Path:
+def render_package(package: SoundPackage, output_path: str | Path, *, sample_rate: int = HANDOFF_SAMPLE_RATE) -> Path:
     """Render approved package events onto one shared scene timeline."""
+    _validate_sample_rate(sample_rate)
     rendered: list[tuple[int, list[int]]] = []
     end = 0
     with tempfile.TemporaryDirectory() as tmp:
         for index, event in enumerate(package.events):
             if not event.approved:
                 continue
-            path = render_event(event, Path(tmp) / (str(index) + '.wav'), sample_rate=sample_rate)
-            with wave.open(str(path), 'rb') as wav:
+            path = render_event(event, Path(tmp) / (str(index) + ".wav"), sample_rate=sample_rate)
+            with wave.open(str(path), "rb") as wav:
                 data = wav.readframes(wav.getnframes())
-                samples = [int.from_bytes(data[i:i+2], 'little', signed=True) for i in range(0, len(data), 2)]
-            start = int(event.start_ms * sample_rate / 1000)
+                samples = [int.from_bytes(data[i:i+2], "little", signed=True) for i in range(0, len(data), 2)]
+            start = event.start_ms * sample_rate // 1000
             rendered.append((start, samples))
             end = max(end, start + len(samples))
     mix = [0.0] * end
@@ -74,9 +81,9 @@ def render_package(package: SoundPackage, output_path: str | Path, *, sample_rat
     pcm = [max(-32768, min(32767, int(x * scale))) for x in mix]
     path = Path(output_path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    with wave.open(str(path), 'wb') as wav:
+    with wave.open(str(path), "wb") as wav:
         wav.setnchannels(1)
         wav.setsampwidth(2)
         wav.setframerate(sample_rate)
-        wav.writeframes(b''.join(x.to_bytes(2, 'little', signed=True) for x in pcm))
+        wav.writeframes(b"".join(x.to_bytes(2, "little", signed=True) for x in pcm))
     return path
