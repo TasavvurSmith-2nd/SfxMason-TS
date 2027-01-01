@@ -1,5 +1,7 @@
 """Provider-neutral contracts for approved sound effects."""
+from __future__ import annotations
 
+import math
 from dataclasses import dataclass, field
 from enum import StrEnum
 
@@ -24,16 +26,20 @@ class SoundEvent:
     source_action_id: str | None = None
 
     def __post_init__(self) -> None:
-        if not self.event_id.strip() or not self.scene_id.strip():
-            raise ValueError("event_id and scene_id are required")
-        if not self.description.strip():
+        if not isinstance(self.event_id, str) or not self.event_id.strip():
+            raise ValueError("event_id is required")
+        if not isinstance(self.scene_id, str) or not self.scene_id.strip():
+            raise ValueError("scene_id is required")
+        if not isinstance(self.description, str) or not self.description.strip():
             raise ValueError("description is required")
-        if self.start_ms < 0:
-            raise ValueError("start_ms cannot be negative")
-        if self.duration_ms is not None and self.duration_ms <= 0:
-            raise ValueError("duration_ms must be positive when supplied")
-        if not 0.0 <= self.intensity <= 1.0:
-            raise ValueError("intensity must be between 0 and 1")
+        if not isinstance(self.category, SoundCategory):
+            raise ValueError("category must be a SoundCategory")
+        if type(self.start_ms) is not int or self.start_ms < 0:
+            raise ValueError("start_ms must be a non-negative integer")
+        if self.duration_ms is not None and (type(self.duration_ms) is not int or self.duration_ms <= 0):
+            raise ValueError("duration_ms must be a positive integer when supplied")
+        if isinstance(self.intensity, bool) or not isinstance(self.intensity, (int, float)) or not math.isfinite(self.intensity) or not 0.0 <= self.intensity <= 1.0:
+            raise ValueError("intensity must be a finite number between 0 and 1")
 
     def require_approval(self) -> None:
         """Prevent generation of sounds not approved by the Director."""
@@ -48,8 +54,10 @@ class SoundPackage:
     timeline_id: str = "scene-ms-v1"
 
     def __post_init__(self) -> None:
-        if not self.scene_id.strip():
+        if not isinstance(self.scene_id, str) or not self.scene_id.strip():
             raise ValueError("scene_id is required")
+        if not isinstance(self.timeline_id, str) or not self.timeline_id.strip():
+            raise ValueError("timeline_id is required")
         if any(event.scene_id != self.scene_id for event in self.events):
             raise ValueError("all events must belong to the package scene")
         ids = [event.event_id for event in self.events]
