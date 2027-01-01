@@ -176,3 +176,8 @@ The current procedural WAV renderer remains a deterministic test fallback only; 
 ## Phase 1 implementation clarification
 
 The earlier status paragraph above predates the current branch implementation. The Phase 1 branch now contains provider-neutral event/package contracts and a deterministic PCM WAV prototype renderer for approved events. This renderer validates pipeline timing and packaging only; it is not naturalistic Foley and no production AI/library backend is integrated. The renderer must not be described as production SFX generation.
+
+
+## Machine-readable Phase 1 handoff
+
+SFX now writes a versioned JSON handoff manifest containing approved event IDs, scene timing, category, intensity, action provenance, and WAV format/sample-rate metadata. Unapproved events are excluded from the manifest.
