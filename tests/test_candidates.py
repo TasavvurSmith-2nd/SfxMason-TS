@@ -19,6 +19,12 @@ class MossSFXCandidateTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "at most 30"):
                     MossSoundEffectAdapter.validate_request("Footsteps on gravel", duration)
 
+    def test_rejects_invalid_generation_parameters(self):
+        with self.assertRaisesRegex(ValueError, "positive integer"):
+            MossSoundEffectAdapter(num_inference_steps=0)
+        with self.assertRaisesRegex(ValueError, "non-negative"):
+            MossSoundEffectAdapter(cfg_scale=-0.1)
+
 
 if __name__ == "__main__":
     unittest.main()
