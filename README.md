@@ -1,5 +1,8 @@
 # SfxMason-TS
 
+> **Phase 1 authority (2027-01-01):** Active scope is approved scene-timed sound effects, Foley/ambience planning, validated 24 kHz mono PCM16 WAV output, provenance manifests, and handoff to AudioMason-TS. The deterministic procedural renderer is a CI/timeline fallback, not naturalistic production Foley. MOSS-SoundEffect v2.0 is the retained Apache-2.0 GPU research candidate; it is not production-approved and has not passed real inference/listening validation. Stable Audio, Sonniss, and Sony Woosh are excluded from the active integration path for licensing/rights reasons. Historical candidate notes below are reference only unless explicitly re-approved.
+
+
 SfxMason-TS is a modular AI sound effects production engine, designed by TasavvurSmith with ChatGPT as AI development partner.
 
 ## Purpose
