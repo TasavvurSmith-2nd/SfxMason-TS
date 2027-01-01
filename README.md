@@ -42,3 +42,19 @@ Check event/timing correctness, continuity, variation, clipping, silence, corrup
 
 ## Verified repository status
 This README records the approved direction. The current reset branch contains documentation only; do not claim generation modules, tests, CI passes or production-quality SFX exist unless present and verified.
+
+## Preserved candidate research list — reference only
+
+| Candidate | Research direction |
+|---|---|
+| [Leonxlnx/earshot](https://github.com/Leonxlnx/earshot) | Procedural sound effects and Foley variation. |
+| [FoleyCrafter](https://github.com/open-mmlab/FoleyCrafter) | Video-conditioned Foley generation and synchronization research. |
+| [Tango](https://github.com/declare-lab/tango) | Text-to-audio generation research. |
+| [AudioLDM 2](https://github.com/haoheliu/AudioLDM2) | Text/audio-conditioned generation and editing research. |
+| [PANNs / AudioSet tagging](https://github.com/qiuqiangkong/audioset_tagging_cnn) | Audio event classification and tagging. |
+| [Pydub](https://github.com/jiaaro/pydub) | Audio slicing, conversion, concatenation and processing patterns. |
+| [Freesound API documentation](https://freesound.org/docs/api/) | External recording search/retrieval research; rights and attribution must be verified. |
+| [SoundFile](https://github.com/bastibe/python-soundfile) | Audio file I/O and format handling. |
+| MOSS-SoundEffect v2.0 | Text-conditioned sound-effect generation research. |
+
+This list is preserved for research only. No listed project, code, package, API or model is an approved dependency. The shared Earshot reference must not be independently vendored or declared as a VideoMason dependency.
