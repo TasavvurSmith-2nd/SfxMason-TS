@@ -21,10 +21,11 @@ class SoundContractTests(unittest.TestCase):
             pending.require_approval()
 
     def test_rejects_negative_time_and_bad_intensity(self):
-        with self.assertRaises(ValueError):
-            self.make_event(start_ms=-1)
-        with self.assertRaises(ValueError):
-            self.make_event(intensity=1.2)
+        for kwargs in ({"start_ms": -1}, {"intensity": 1.2}, {"start_ms": 1.5},
+                       {"duration_ms": True}, {"intensity": float("nan")},
+                       {"intensity": float("inf")}, {"intensity": True}):
+            with self.subTest(kwargs=kwargs), self.assertRaises(ValueError):
+                self.make_event(**kwargs)
 
     def test_package_filters_only_approved_events(self):
         approved = self.make_event()
@@ -35,6 +36,10 @@ class SoundContractTests(unittest.TestCase):
     def test_package_rejects_cross_scene_events(self):
         with self.assertRaises(ValueError):
             SoundPackage("scene-01", (self.make_event(scene_id="scene-02"),))
+
+    def test_package_requires_nonempty_timeline_identity(self):
+        with self.assertRaisesRegex(ValueError, "timeline_id"):
+            SoundPackage("scene-01", timeline_id="  ")
 
 
 if __name__ == "__main__":
