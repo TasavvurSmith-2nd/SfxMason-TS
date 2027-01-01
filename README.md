@@ -145,3 +145,17 @@ A production-ready SFX path must demonstrate:
 ## Current status
 
 **Architecture and research plan only.** No candidate model, repository, library, or processing package is approved or claimed integrated. No production SFX generation, synchronization, or QC workflow is claimed implemented.
+
+
+## Phase 1 locked scope (2027-01-01)
+
+This section supersedes the broader research roadmap below for the first production phase.
+
+- Process only Director-approved SFX events; preserve event IDs and shared-timeline timing.
+- Initial output: correctly timed, usable sound effects for image-based storytelling, including Foley, environmental sounds, impacts and transition accents when requested.
+- Return SFX assets/stems plus timing, provenance and QC metadata to AudioMason-TS.
+- No dialogue, vocal performances or BGM generation in this repository.
+- Advanced spatial audio, broad model/library integrations and elaborate procedural synthesis are deferred until the basic approved-event-to-audio path is proven.
+- Provider/model selection remains open; no candidate is treated as integrated merely because it appears in the research notes.
+
+The initial code establishes validated event/package contracts only. It does not yet generate audio.
