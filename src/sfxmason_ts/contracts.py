@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+import re
 from typing import Optional
 
 
@@ -23,20 +24,24 @@ class SoundEvent:
     variation_seed: Optional[int] = None
 
     def __post_init__(self) -> None:
-        if not self.event_id.strip() or not self.scene_id.strip():
-            raise ValueError("event_id and scene_id are required")
-        if not self.description.strip() or not self.category.strip():
-            raise ValueError("description and category are required")
-        if not self.approved:
+        for name in ("event_id", "scene_id", "description", "category"):
+            value = getattr(self, name)
+            if not isinstance(value, str) or not value.strip():
+                raise ValueError(f"{name} is required")
+        if self.approved is not True:
             raise ValueError("only Director-approved sound events may enter generation")
-        if self.start_ms < 0:
-            raise ValueError("start_ms cannot be negative")
-        if self.duration_ms is not None and self.duration_ms <= 0:
-            raise ValueError("duration_ms must be positive when supplied")
-        if not 0.0 <= self.intensity <= 1.0:
+        if not isinstance(self.start_ms, int) or self.start_ms < 0:
+            raise ValueError("start_ms must be a non-negative integer")
+        if self.duration_ms is not None and (
+            not isinstance(self.duration_ms, int) or self.duration_ms <= 0
+        ):
+            raise ValueError("duration_ms must be a positive integer when supplied")
+        if not isinstance(self.intensity, (int, float)) or not 0.0 <= self.intensity <= 1.0:
             raise ValueError("intensity must be between 0.0 and 1.0")
-        if self.tolerance_ms < 0:
-            raise ValueError("tolerance_ms cannot be negative")
+        if not isinstance(self.tolerance_ms, int) or self.tolerance_ms < 0:
+            raise ValueError("tolerance_ms must be a non-negative integer")
+        if self.variation_seed is not None and not isinstance(self.variation_seed, int):
+            raise ValueError("variation_seed must be an integer when supplied")
 
 
 @dataclass(frozen=True)
@@ -53,7 +58,13 @@ class AssetProvenance:
             "original_generation", "procedural", "approved_external"
         ):
             raise ValueError("unsupported acquisition_route")
-        if not self.asset_id.strip() or not self.source.strip():
-            raise ValueError("asset_id and source are required")
-        if not self.license_or_permission.strip():
-            raise ValueError("rights/permission evidence is required")
+        for name in ("asset_id", "source", "license_or_permission"):
+            value = getattr(self, name)
+            if not isinstance(value, str) or not value.strip():
+                raise ValueError(f"{name} and rights/permission evidence are required")
+        if self.content_sha256 is not None and not re.fullmatch(
+            r"[0-9a-fA-F]{64}", self.content_sha256
+        ):
+            raise ValueError("content_sha256 must be a 64-character hexadecimal SHA-256 digest")
+        if self.attribution is not None and not self.attribution.strip():
+            raise ValueError("attribution must be omitted or contain non-empty text")
