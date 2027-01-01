@@ -7,6 +7,11 @@ from sfxmason.contracts import SoundCategory, SoundEvent, SoundPackage
 from sfxmason.manifest import write_manifest
 
 
+def approved_package():
+    event = SoundEvent("event-1", "scene-1", SoundCategory.IMPACT, "Impact", 0, 100, 0.5, True)
+    return SoundPackage("scene-1", (event,))
+
+
 class ManifestTests(unittest.TestCase):
     def test_manifest_contains_only_approved_events(self):
         package = SoundPackage("scene-1", (
@@ -21,11 +26,8 @@ class ManifestTests(unittest.TestCase):
         self.assertEqual(data["timeline_id"], "scene-ms-v1")
 
     def test_manifest_does_not_misrepresent_procedural_fallback_as_cleared_library_audio(self):
-        package = SoundPackage("scene-1", (
-            SoundEvent("impact-1", "scene-1", SoundCategory.IMPACT, "Impact", 0, 200, 0.5, True),
-        ))
         with tempfile.TemporaryDirectory() as tmp:
-            path = write_manifest(package, "scene.wav", Path(tmp) / "manifest.json")
+            path = write_manifest(approved_package(), "scene.wav", Path(tmp) / "manifest.json")
             data = json.loads(path.read_text(encoding="utf-8"))
         self.assertEqual(data["provenance"]["source_type"], "procedural_test_fallback")
         self.assertFalse(data["provenance"]["external_asset"])
@@ -33,7 +35,7 @@ class ManifestTests(unittest.TestCase):
         self.assertEqual(data["provenance"]["license_review"], "not_applicable_no_external_asset")
 
     def test_manifest_rejects_sample_rate_that_breaks_shared_handoff_contract(self):
-        package = SoundPackage("scene-1")
+        package = approved_package()
         with tempfile.TemporaryDirectory() as tmp:
             for rate in (16000, 48000, 0, True, 24000.0):
                 with self.subTest(rate=rate), self.assertRaisesRegex(ValueError, "24000"):
@@ -42,12 +44,19 @@ class ManifestTests(unittest.TestCase):
     def test_manifest_rejects_empty_audio_path(self):
         with tempfile.TemporaryDirectory() as tmp:
             with self.assertRaisesRegex(ValueError, "audio_path"):
-                write_manifest(SoundPackage("scene-1"), "  ", Path(tmp) / "manifest.json")
+                write_manifest(approved_package(), "  ", Path(tmp) / "manifest.json")
+
+    def test_manifest_rejects_empty_or_unapproved_only_packages(self):
+        pending = SoundEvent("pending", "scene-1", SoundCategory.FOLEY, "Pending", 0, 100, 0.5, False)
+        with tempfile.TemporaryDirectory() as tmp:
+            for package in (SoundPackage("scene-1"), SoundPackage("scene-1", (pending,))):
+                with self.subTest(package=package), self.assertRaisesRegex(ValueError, "approved event"):
+                    write_manifest(package, "scene.wav", Path(tmp) / "manifest.json")
 
     def test_manifest_rejects_invalid_path_and_package_types(self):
         with tempfile.TemporaryDirectory() as tmp:
             destination = Path(tmp) / "manifest.json"
-            package = SoundPackage("scene-1")
+            package = approved_package()
             for bad_path in (None, 123, object()):
                 with self.subTest(audio_path=bad_path), self.assertRaisesRegex(ValueError, "audio_path"):
                     write_manifest(package, bad_path, destination)
