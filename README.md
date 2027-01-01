@@ -217,3 +217,32 @@ Official references:
 - Current GDC bundle license (version 2.0, effective 27 August 2026): https://sonniss.com/gdc-bundle-license/
 
 **Current decision:** Stable Audio 3.0 Small SFX is the first model candidate to benchmark; Sonniss GDC 2026 is a possible personally licensed fallback library. Neither is integrated or approved until the exact license and output tests pass.
+
+
+
+## Candidate filter and new SFX model (2027-01-01)
+
+The previous Stable Audio / Sonniss / Woosh notes are superseded for this implementation pass:
+
+- **Stable Audio 3.0 Small SFX:** skipped. It uses the Stability AI Community License rather than a simple permissive model license.
+- **Sonniss GDC library:** skipped for this automated integration path because the bundle license has distribution/storage and AI-training restrictions that complicate repository and pipeline handling.
+- **Sony AI Woosh public weights:** skipped for commercial production because the public checkpoints are CC-BY-NC.
+- These exclusions are deliberate. Do not add them to runtime dependencies or download their assets for this project.
+
+### MOSS-SoundEffect v2.0 — new SFX candidate
+
+- Model: `OpenMOSS-Team/MOSS-SoundEffect-v2.0`.
+- License: Apache-2.0 for the model/repository, with its isolated Python package also declaring Apache-2.0.
+- Model: 1.3B-parameter text-to-audio DiT; generates environmental, urban, animal/creature and human-action sound effects, up to 30 seconds at 48 kHz.
+- Prompt languages documented: English and Chinese. For our Hindi story pipeline, candidate prompts should be authored/translated into concise English action descriptions; this is a prompt-language limitation, not a Hindi voice limitation.
+- Runtime: upstream recommends Python 3.12 and a CUDA 12.8 environment. The documented inference example uses a CUDA device and BF16. The checkpoint is about 11.2 GB, so it is **not** a fit for the current CPU-only CI or Android device. Treat it as a remote-GPU evaluation candidate only.
+- First listening set: axe impact, water splash, footsteps, wind/forest ambience, cloth movement, fairy/magical accent and cinematic transition hit. Validate prompt adherence, transient timing, noise/artifacts, repeatability and ability to trim/align to exact event windows.
+- No model adapter is marked production-ready until an actual generation run and WAV inspection pass.
+
+Official references:
+- Model card and output capabilities: https://huggingface.co/OpenMOSS-Team/MOSS-SoundEffect-v2.0
+- Official model package and install/API: https://github.com/OpenMOSS/MOSS-TTS/tree/main/moss_soundeffect_v2
+- Official Apache-2.0 model-family statement: https://github.com/OpenMOSS/MOSS-TTS
+
+**Updated decision:** MOSS-SoundEffect v2.0 is the only new generative SFX candidate retained in the permissive-license shortlist. The deterministic procedural renderer remains the CI/timing fallback until GPU-generated clips pass real listening tests. Do not claim production-quality SFX yet.
+
