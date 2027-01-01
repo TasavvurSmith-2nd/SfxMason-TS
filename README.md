@@ -10,14 +10,14 @@
 Candidate lists remain preserved as REFERENCE ONLY. ARCHITECTURE.md has been synchronized with this locked README.
 
 ## Purpose and ownership
-SfxMason-TS independently generates sound effects, Foley and ambience for approved story events. HyperAutomation-TS owns story/scene decisions, event approval and the authoritative timeline. AudioMason-TS owns final mixing and master export. BgmMason-TS owns instrumental music. SfxMason does not generate BGM, speech or dialogue.
+SfxMason-TS independently generates sound effects, Foley and ambience for approved story events. HyperAutomation-TS owns story/scene decisions, event approval and the authoritative timeline. SpeechMason-TS owns final mixing and master export. BgmMason-TS owns instrumental music. SfxMason does not generate BGM, speech or dialogue.
 
 ## Locked Phase 1 scope
 - Accept only Director-approved sound events; never invent story events.
 - Preserve event identity, scene/timeline references, timing, duration, intensity and provenance.
 - Generate SFX through an original architecture informed by candidate research, not by integrating candidates.
 - Support layered effects and controlled variation where useful.
-- Return approved SFX stems/assets plus a versioned manifest to AudioMason-TS.
+- Return approved SFX stems/assets plus a versioned manifest to SpeechMason-TS.
 - Each repository owns its own asset acquisition mechanism. Do not store audio assets or model weights in StorageMason-TS; use temporary caching/cleanup and licensing/provenance checks.
 
 ## Generation architecture
@@ -33,7 +33,7 @@ Preserve and study MOSS-SoundEffect v2.0 and all other candidates already listed
 ## Output and handoff
 - Export identified SFX assets/stems with event IDs and timing.
 - Include scene/timeline IDs, format, duration, provenance, generation settings where applicable, QC status and versioned schema in the manifest.
-- AudioMason validates the handoff and performs final mixing.
+- SpeechMason validates the handoff and performs final mixing.
 - Use bounded memory and temporary caching; clean temporary assets according to retention policy.
 - Do not place audio assets or model weights in StorageMason-TS.
 
