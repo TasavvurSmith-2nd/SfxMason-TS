@@ -15,11 +15,15 @@ def write_manifest(
     sample_rate: int = 24000,
 ) -> Path:
     """Write approved events and explicitly identify the non-production fallback."""
-    if isinstance(sample_rate, bool) or not isinstance(sample_rate, int) or sample_rate != 24000:
+    if not isinstance(package, SoundPackage):
+        raise ValueError("package must be a SoundPackage instance")
+    if type(sample_rate) is not int or sample_rate != 24000:
         raise ValueError("Phase 1 handoff audio must use 24000 Hz")
+    if not isinstance(audio_path, (str, Path)) or not str(audio_path).strip():
+        raise ValueError("audio_path must be a non-empty string or Path")
+    if not isinstance(output_path, (str, Path)) or not str(output_path).strip():
+        raise ValueError("output_path must be a non-empty string or Path")
     audio_value = str(audio_path)
-    if not audio_value.strip():
-        raise ValueError("audio_path is required")
     events = [
         {
             "event_id": event.event_id,
