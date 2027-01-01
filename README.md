@@ -7,7 +7,7 @@
 4. Pause and ask the user about material blockers, trade-offs, unclear requirements and licensing concerns.
 5. Report verifiable per-repository and overall progress with milestone notes; percentages are not time estimates.
 
-Candidate lists remain preserved as REFERENCE ONLY. The existing ARCHITECTURE.md is a prior draft and must be reconciled with this locked README before implementation relies on it.
+Candidate lists remain preserved as REFERENCE ONLY. ARCHITECTURE.md has been synchronized with this locked README.
 
 ## Purpose and ownership
 SfxMason-TS independently generates sound effects, Foley and ambience for approved story events. HyperAutomation-TS owns story/scene decisions, event approval and the authoritative timeline. AudioMason-TS owns final mixing and master export. BgmMason-TS owns instrumental music. SfxMason does not generate BGM, speech or dialogue.
@@ -41,7 +41,7 @@ Preserve and study MOSS-SoundEffect v2.0 and all other candidates already listed
 Check event/timing correctness, continuity, variation, clipping, silence, corrupt files, sample-rate/channel assumptions and perceptual suitability. Preserve source/model versions and exact licenses/attribution for generated or acquired material. A successful render is not production approval.
 
 ## Verified repository status
-This README records the approved direction. The current reset branch contains documentation only; do not claim generation modules, tests, CI passes or production-quality SFX exist unless present and verified.
+The phase-1-foundation branch now contains initial Director-approved event and asset-provenance contracts, unit tests and a lightweight CPU-only test workflow. These are contract foundations only: no SFX generation/acquisition engine or production-quality SFX output is implemented or approved. Do not claim CI success until the workflow run passes.
 
 ## Preserved candidate research list — reference only
 
