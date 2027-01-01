@@ -7,7 +7,7 @@
 4. Pause and ask the user about material blockers, trade-offs, unclear requirements and licensing concerns.
 5. Report verifiable per-repository and overall progress with milestone notes; percentages are not time estimates.
 
-Candidate lists remain preserved as REFERENCE ONLY. The existing ARCHITECTURE.md is a prior draft and must be reconciled with this locked README before implementation relies on it.
+Candidate lists remain preserved as REFERENCE ONLY. ARCHITECTURE.md has been synchronized with this locked README.
 
 ## Purpose and ownership
 SfxMason-TS independently generates sound effects, Foley and ambience for approved story events. HyperAutomation-TS owns story/scene decisions, event approval and the authoritative timeline. AudioMason-TS owns final mixing and master export. BgmMason-TS owns instrumental music. SfxMason does not generate BGM, speech or dialogue.
