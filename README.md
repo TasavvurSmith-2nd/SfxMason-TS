@@ -1,5 +1,16 @@
 # SfxMason-TS
 
+## Five governing rules
+
+1. **Original architecture from candidate research:** Study the methods, workflows and tools of every listed reference candidate, then design and implement our own independently written architecture and methods inspired by useful general ideas.
+2. **No candidate integration:** Candidates are research references only. Do not integrate, depend on, fork, vendor, copy or ship candidate code, models, weights, packages or runtime adapters. No candidate is an implementation dependency.
+3. **Phone and GitHub compatibility:** Keep code and architecture practical for the user's Android-phone workflow and GitHub-based development: lightweight, CPU-first where feasible, minimal setup, reproducible tests and GitHub Actions compatibility. Do not assume desktop GPU access.
+4. **Consult on complications:** If a blocker, material trade-off, unclear requirement, licensing/copyright concern or architecture decision arises, pause the affected decision and ask the user. Do not silently expand scope or make a risky assumption.
+5. **Verifiable progress reporting:** Report per-repository and overall progress percentages with milestone notes. Percentages must represent completed, verifiable work, identify blockers and pending decisions, and must not be presented as time estimates. Give realistic remaining-time ranges only when evidence supports them.
+
+These rules govern planning, code, tests, dependencies, documentation and future integrations. Candidate lists are preserved as **REFERENCE ONLY**; their presence does not authorize integration.
+
+
 SfxMason-TS is a modular AI sound effects production engine, designed by TasavvurSmith with ChatGPT as AI development partner.
 
 ## Purpose
@@ -69,14 +80,14 @@ These are proposed logical boundaries, not claims that the modules have been imp
 
 ## Candidate repositories and research directions
 
-Candidates are references for design patterns and evaluation. They are not approved dependencies. Before adoption, inspect the exact repository, license, model-weight terms, maintenance, runtime/hardware needs, and output quality.
+Candidates are references for design patterns and evaluation. They are not approved dependencies. For reference study, inspect the exact repository, license, model-weight terms, maintenance, runtime/hardware needs, and output quality.
 
 | Candidate | Research use | Intended component |
 |---|---|---|
 | [Leonxlnx/earshot](https://github.com/Leonxlnx/earshot) | Procedural sound effects and Foley variation; shared candidate tracked by HyperAutomation-TS because VideoMason event workflows and SfxMason can both benefit. | Procedural synthesis / Foley |
-| [FoleyCrafter](https://github.com/open-mmlab/FoleyCrafter) | Video-conditioned Foley generation and synchronization research. | AI SFX adapters / timeline sync |
-| [Tango](https://github.com/declare-lab/tango) | Text-to-audio generation research. | AI SFX adapters |
-| [AudioLDM 2](https://github.com/haoheliu/AudioLDM2) | Text/audio-conditioned generation and audio editing research. | AI SFX adapters / repair experiments |
+| [FoleyCrafter](https://github.com/open-mmlab/FoleyCrafter) | Video-conditioned Foley generation and synchronization research. | original SFX methods / timeline sync |
+| [Tango](https://github.com/declare-lab/tango) | Text-to-audio generation research. | original SFX methods |
+| [AudioLDM 2](https://github.com/haoheliu/AudioLDM2) | Text/audio-conditioned generation and audio editing research. | original SFX methods / repair experiments |
 | [PANNs / AudioSet tagging](https://github.com/qiuqiangkong/audioset_tagging_cnn) | Audio event classification and tagging. | Sound classification / QC assistance |
 | [Pydub](https://github.com/jiaaro/pydub) | Audio slicing, conversion, concatenation, and processing patterns. | Audio processing utilities |
 | [Freesound API](https://freesound.org/docs/api/) | Search and retrieve recordings with source and license metadata. | Sound library |
@@ -144,4 +155,4 @@ A production-ready SFX path must demonstrate:
 
 ## Current status
 
-**Architecture and research plan only.** No candidate model, repository, library, or processing package is approved or claimed integrated. No production SFX generation, synchronization, or QC workflow is claimed implemented.
+**Architecture and research plan only.** No candidate model, repository, library, package or code may be integrated, copied, forked, vendored or used as a runtime dependency. No production SFX generation, synchronization, or QC workflow is claimed implemented.
