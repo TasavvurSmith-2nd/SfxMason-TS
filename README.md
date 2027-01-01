@@ -159,3 +159,8 @@ This section supersedes the broader research roadmap below for the first product
 - Provider/model selection remains open; no candidate is treated as integrated merely because it appears in the research notes.
 
 The initial code establishes validated event/package contracts only. It does not yet generate audio.
+
+
+## Executable prototype status
+
+The Phase 1 branch now includes a deterministic 16-bit PCM WAV prototype renderer for approved SFX events and a scene-timeline package renderer. It is useful for validating event timing, packaging and pipeline wiring. Its synthesized tones/noise are **not yet production-quality Foley**. A recorded-library or validated generative adapter is still required for naturalistic axe, water, footsteps and environmental sounds.
