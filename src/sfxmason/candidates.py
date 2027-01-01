@@ -76,6 +76,10 @@ class MossSoundEffectAdapter:
         self.validate_request(prompt, seconds)
         output = Path(output_path).expanduser().resolve()
         output.parent.mkdir(parents=True, exist_ok=True)
+        if output.exists():
+            if not output.is_file():
+                raise ValueError(f"Audio output path is not a regular file: {output}")
+            output.unlink()
         pipeline = self._load()
         audio = pipeline(
             prompt=prompt,
