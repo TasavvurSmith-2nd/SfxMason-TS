@@ -1,86 +1,44 @@
 # SfxMason-TS
 
 ## Five governing rules
+1. Study candidates as research inspiration; design and implement original methods.
+2. Candidates are reference-only: never integrate, depend on, fork, vendor, copy or ship candidate code, models, weights, packages or adapters.
+3. Keep development practical on Android/GitHub, lightweight and CPU-first where feasible, reproducible and GitHub Actions-friendly.
+4. Pause and ask the user about material blockers, trade-offs, unclear requirements and licensing concerns.
+5. Report verifiable per-repository and overall progress with milestone notes; percentages are not time estimates.
 
-1. **Original architecture from candidate research:** Study the methods, workflows and tools of every listed reference candidate, then design and implement our own independently written architecture and methods inspired by useful general ideas.
-2. **No candidate integration:** Candidates are research references only. Do not integrate, depend on, fork, vendor, copy or ship candidate code, models, weights, packages or runtime adapters. No candidate is an implementation dependency.
-3. **Phone and GitHub compatibility:** Keep code and architecture practical for the user's Android-phone workflow and GitHub-based development: lightweight, CPU-first where feasible, minimal setup, reproducible tests and GitHub Actions compatibility. Do not assume desktop GPU access.
-4. **Consult on complications:** If a blocker, material trade-off, unclear requirement, licensing/copyright concern or architecture decision arises, pause the affected decision and ask the user. Do not silently expand scope or make a risky assumption.
-5. **Verifiable progress reporting:** Report per-repository and overall progress percentages with milestone notes. Percentages must represent completed, verifiable work, identify blockers and pending decisions, and must not be presented as time estimates. Give realistic remaining-time ranges only when evidence supports them.
+Candidate lists remain preserved as REFERENCE ONLY. The existing ARCHITECTURE.md is a prior draft and must be reconciled with this locked README before implementation relies on it.
 
-These rules govern planning, code, tests, dependencies, documentation and future integrations. Candidate lists are preserved as **REFERENCE ONLY**; their presence does not authorize integration.
-
-**Architecture document:** [ARCHITECTURE.md](./ARCHITECTURE.md) is the current original, CPU-first design. It supersedes any older wording below that might imply candidate adapters, model routers, candidate benchmarking for adoption, or direct provider integration. Candidate tables remain preserved as research references only.
-
-
-**Phase 1 status — 2027-01-01**
-
-SfxMason-TS owns approved, scene-timed sound effects, Foley and ambience generation, provenance, and a versioned handoff to AudioMason-TS. It is not a TTS engine, BGM composer, or final audio mixer.
+## Purpose and ownership
+SfxMason-TS independently generates sound effects, Foley and ambience for approved story events. HyperAutomation-TS owns story/scene decisions, event approval and the authoritative timeline. AudioMason-TS owns final mixing and master export. BgmMason-TS owns instrumental music. SfxMason does not generate BGM, speech or dialogue.
 
 ## Locked Phase 1 scope
-- Accept only Director-approved sound events.
-- Represent event category, scene, description, timing, duration, intensity and action provenance.
-- Render a scene-level SFX stem in 24 kHz mono PCM16 WAV.
-- Export a versioned JSON manifest with audio format, event timing and provenance.
-- Hand the stem and manifest to AudioMason-TS for final mixing.
+- Accept only Director-approved sound events; never invent story events.
+- Preserve event identity, scene/timeline references, timing, duration, intensity and provenance.
+- Generate SFX through an original architecture informed by candidate research, not by integrating candidates.
+- Support layered effects and controlled variation where useful.
+- Return approved SFX stems/assets plus a versioned manifest to AudioMason-TS.
+- Each repository owns its own asset acquisition mechanism. Do not store audio assets or model weights in StorageMason-TS; use temporary caching/cleanup and licensing/provenance checks.
 
-## Current repository state after reset
+## Generation architecture
+Approved SoundEvent → validation and timeline resolution → acoustic intent interpretation → sound recipe/layer planning → original generation/rendering → timing and layer composition → technical/perceptual QC → stems and manifest handoff.
 
-The implementation files have been cleared. Earlier Phase 1 implementation notes are superseded by this reset. No candidate adapter, model integration or production workflow is currently present. Work restarts from the approved scope and the five governing rules above.
+Core responsibilities: event contracts, acoustic intent, recipe/layer graph, original sound primitives or approved generation method, envelopes/material response, variation, ambience continuity, layer composition, QC and manifest export.
 
-## Generation paths
+Procedural primitives may support deterministic tests, timing and controlled sound design. Simple tones/noise must not be presented as naturalistic production Foley. Real outputs require listening review before production approval.
 
-### Procedural renderer
-The procedural renderer is deterministic and useful for CI, timing, integration and handoff tests. Its synthesized tones/noise are not naturalistic Foley and are **not production-quality SFX**.
+## Candidate research pool — reference only
+Preserve and study MOSS-SoundEffect v2.0 and all other candidates already listed in repository research notes. Candidate methods may inspire independently written ideas; no candidate repository, model, package, API adapter, code or weights may be integrated, forked, vendored or copied. Do not assume a candidate is suitable for CPU/Android or GitHub Actions.
 
-### MOSS-SoundEffect v2.0 reference candidate — not an integration
-- Apache-2.0 research candidate from OpenMOSS-Team.
-- Text-conditioned environmental, human-action, animal/creature and other sound-effect generation.
-- Requires a compatible CUDA GPU and substantial model memory; it is not an Android/CPU inference path.
-- A hypothetical adapter would normalize output to 24 kHz mono PCM16 WAV for AudioMason.
-- No real inference/listening acceptance has yet been completed. It is not production-approved.
+## Output and handoff
+- Export identified SFX assets/stems with event IDs and timing.
+- Include scene/timeline IDs, format, duration, provenance, generation settings where applicable, QC status and versioned schema in the manifest.
+- AudioMason validates the handoff and performs final mixing.
+- Use bounded memory and temporary caching; clean temporary assets according to retention policy.
+- Do not place audio assets or model weights in StorageMason-TS.
 
-Other candidates were excluded from the active path where licensing, commercial-use terms or scope did not meet the project gate. Do not add a sound library or model without reviewing its exact code, weights, asset and dependency terms.
+## Quality and release gates
+Check event/timing correctness, continuity, variation, clipping, silence, corrupt files, sample-rate/channel assumptions and perceptual suitability. Preserve source/model versions and exact licenses/attribution for generated or acquired material. A successful render is not production approval.
 
-## Basic API
-~~~python
-from sfxmason import SoundCategory, SoundEvent, SoundPackage
-from sfxmason import render_package, write_manifest
-
-event = SoundEvent(
-    event_id="door-impact-01",
-    scene_id="scene-01",
-    category=SoundCategory.IMPACT,
-    description="A heavy door closes",
-    start_ms=1200,
-    duration_ms=900,
-    intensity=0.7,
-    approved=True,
-)
-package = SoundPackage(scene_id="scene-01", events=(event,))
-render_package(package, "scene-01-sfx.wav")
-write_manifest(package, "scene-01-sfx.wav", "scene-01-sfx.json")
-~~~
-
-## Validation
-Run the repository test suite with:
-
-~~~bash
-python -m pytest
-~~~
-
-Core CI does not download model weights or run GPU inference. Candidate generation must be tested on compatible hardware and reviewed by listening before any production use.
-
-## Handoff contract
-The manifest identifies engine SfxMason-TS, schema version 1.0, scene ID, timeline ID, relative or absolute audio path, and 24 kHz mono PCM16 WAV format. It records approved event IDs, categories and timing. AudioMason-TS validates the referenced WAV and checks scene/timeline compatibility when combining SFX and BGM.
-
-## Explicit limitations
-- No production-quality naturalistic Foley or SFX library is approved yet.
-- Procedural output is an integration fallback only.
-- MOSS-SoundEffect remains reference-only; no GPU inference or integration is part of this project.
-- Spatial audio, advanced layering, asset-library retrieval and automated perceptual QC are not claimed as completed Phase 1 features.
-
-## Release and licensing gate
-Preserve upstream license and NOTICE material for model code, weights, dependencies and any imported audio assets. Verify commercial rights and attribution before distribution. Never mark a generated or sourced asset production-approved merely because it rendered successfully.
-
-**Current branch:** phase-1-foundation. No production SFX quality sign-off has been made.
+## Verified repository status
+This README records the approved direction. The current reset branch contains documentation only; do not claim generation modules, tests, CI passes or production-quality SFX exist unless present and verified.
