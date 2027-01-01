@@ -23,6 +23,9 @@ def write_manifest(
         raise ValueError("audio_path must be a non-empty string or Path")
     if not isinstance(output_path, (str, Path)) or not str(output_path).strip():
         raise ValueError("output_path must be a non-empty string or Path")
+    approved_events = package.approved_events()
+    if not approved_events:
+        raise ValueError("SFX manifest requires at least one approved event")
     audio_value = str(audio_path)
     events = [
         {
@@ -36,7 +39,7 @@ def write_manifest(
             "source_action_id": event.source_action_id,
             "approved": True,
         }
-        for event in package.approved_events()
+        for event in approved_events
     ]
     payload = {
         "schema_version": "1.0",
