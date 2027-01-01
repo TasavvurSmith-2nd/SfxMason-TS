@@ -181,3 +181,10 @@ The earlier status paragraph above predates the current branch implementation. T
 ## Machine-readable Phase 1 handoff
 
 SFX now writes a versioned JSON handoff manifest containing approved event IDs, scene timing, category, intensity, action provenance, and WAV format/sample-rate metadata. Unapproved events are excluded from the manifest.
+
+
+## Licensing correction — Sony AI Woosh (2027-01-01)
+
+**Woosh is not approved for this monetized/commercial production path.** Sony's official repository states that its public model weights are released under CC-BY-NC; the v1.0.0 release repeats that restriction. The inference code's MIT/Apache licensing does not override the non-commercial checkpoint license. Keep Woosh as research-only and do not download, integrate, or ship its public checkpoints for commercial outputs unless a separate commercial license is obtained. Sources: https://github.com/SonyResearch/Woosh and https://github.com/SonyResearch/Woosh/releases/tag/v1.0.0
+
+The next SFX evaluation should prioritize commercially usable licensed sound libraries or a model whose exact checkpoint license explicitly permits the intended commercial use. The procedural renderer remains a test fallback only.
