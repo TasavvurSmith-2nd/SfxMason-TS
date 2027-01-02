@@ -1,69 +1,88 @@
 # SfxMason-TS
 
-## Five governing rules
-1. Study candidates as research inspiration; design and implement original methods.
-2. Candidates are reference-only: never integrate, depend on, fork, vendor, copy or ship candidate code, models, weights, packages or adapters.
-3. All audio rendering and inference must execute locally on CPU, including on GitHub Actions runners; no GPU requirement or hosted inference/API. Keep it lightweight, reproducible and Android-practical.
-4. Pause and ask the user about material blockers, trade-offs, unclear requirements and licensing concerns.
-5. Report verifiable per-repository and overall progress with milestone notes; percentages are not time estimates.
-
-Candidate lists remain preserved as REFERENCE ONLY. ARCHITECTURE.md has been synchronized with this locked README.
-
 ## Purpose and ownership
-SfxMason-TS independently generates sound effects, Foley and ambience for approved story events. HyperAutomation-TS owns story/scene decisions, event approval and the authoritative timeline. SpeechMason-TS owns final mixing and master export. BgmMason-TS owns instrumental music. SfxMason does not generate BGM, speech or dialogue.
 
-## Locked Phase 1 scope
-- Accept only Director-approved sound events; never invent story events.
-- Preserve event identity, scene/timeline references, timing, duration, intensity and provenance.
-- Generate SFX through an original architecture informed by candidate research, not by integrating candidates.
-- Support layered effects and controlled variation where useful.
-- Return approved SFX stems/assets plus a versioned manifest to SpeechMason-TS.
-- Each repository owns its own asset acquisition mechanism. Do not store audio assets or model weights in StorageMason-TS; use temporary caching/cleanup and licensing/provenance checks.
+SfxMason-TS is a curated sound-effects library and selection/assembly engine. It does **not** synthesize or procedurally generate sound effects in the approved Phase 1 direction.
 
-## Generation architecture
-Approved SoundEvent → SfxRequest validation → ProceduralSfxEngineAdapter → original CPU procedural renderer → PCM16 WAV draft + technical QC → listening-review gate → approved artifact and manifest handoff.
+- HyperAutomation-TS (HATS) owns story/scene decisions, approved sound events and the authoritative timeline.
+- SfxMason-TS maintains the curated SFX catalogue, matches approved events to suitable assets, and prepares timed SFX placements/stems.
+- SpeechMason-TS owns the shared final audio mix and master export.
+- BgmMason-TS owns instrumental background music.
+- SfxMason must not generate speech, dialogue or BGM, and must not invent story events.
 
-Core responsibilities: event contracts, acoustic intent, recipe/layer graph, original sound primitives or approved generation method, envelopes/material response, variation, ambience continuity, layer composition, QC and manifest export.
+## New library-first Phase 1 direction
 
-Procedural primitives may support deterministic tests, timing and controlled sound design. Simple tones/noise must not be presented as naturalistic production Foley. Real outputs require listening review before production approval.
+Replace procedural SFX generation with a small, high-quality, reusable asset library. A curated collection of approximately 20–50 useful recordings is an adequate starting point; coverage and quality matter more than raw asset count. Reuse is achieved through selection, timing, layering, variation in placement and scene-aware combinations—not by regenerating the source sound.
 
-## Candidate research pool — reference only
-Preserve and study MOSS-SoundEffect v2.0 and all other candidates already listed in repository research notes. Candidate methods may inspire independently written ideas; no candidate repository, model, package, API adapter, code or weights may be integrated, forked, vendored or copied. Do not assume a candidate is suitable for CPU/Android or GitHub Actions.
+### Approved acquisition sources
 
-## Output and handoff
-- Export identified SFX assets/stems with event IDs and timing.
-- Include scene/timeline IDs, format, duration, provenance, generation settings where applicable, QC status and versioned schema in the manifest.
-- SpeechMason validates the handoff and performs final mixing.
-- Use bounded memory and temporary caching; clean temporary assets according to retention policy.
-- Do not place audio assets or model weights in StorageMason-TS.
+1. User-provided SFX files are the preferred/primary collection.
+2. [Mixkit Sound Effects](https://mixkit.co/free-sound-effects/) is an approved candidate source.
+3. [Freesound](https://freesound.org/) is an approved candidate source. Prefer individual CC0 assets where suitable; verify the exact licence of every downloaded file.
 
-## Quality and release gates
-Check event/timing correctness, continuity, variation, clipping, silence, corrupt files, sample-rate/channel assumptions and perceptual suitability. Preserve source/model versions and exact licenses/attribution for generated or acquired material. A successful render is not production approval.
+Pixabay is explicitly excluded. Do not add it as a source or dependency.
 
-## Verified repository status
+A source being free to download does not automatically make an asset copyright-free or suitable for commercial use. Verify the individual asset's licence and any conditions before admission. Do not assume all assets on a platform share one licence. Reject unclear, incompatible or non-commercial-only terms unless the user explicitly approves a documented exception. Do not describe royalty-free as copyright-free.
 
-- Branch: phase-1-foundation. The repository exposes ProceduralSfxEngineAdapter (also available as ProceduralSfxAdapter), a local CPU adapter that validates Director-approved SfxRequest values before generating an unapproved WAV draft.
-- The adapter enforces the renderer's 24 kHz PCM16 WAV limit and validates category, duration, intensity and variation-seed capabilities. It does not bypass the separate human listening-review approval gate.
-- The original renderer uses approved description, material, environment and perspective cues for deterministic Foley/ambience textures. Surface-aware footsteps, rain/wind ambience, and close-versus-distant balance are covered by tests.
-- Latest verified CPU workflow run #53296288640 (run #109) passed 53 tests, generated a 5-second WAV draft and manifest, uploaded the review artifact, and cleaned its temporary audio cache.
-- SfxArtifact creation still requires an explicit approved human review. Naturalistic production Foley and perceptual approval remain pending; technical QC is not a substitute for listening review.
-- Repository-owned cache integrity, size limits, provenance checks, expiry and safe cleanup remain covered by CI. No audio assets or model weights are stored in StorageMason-TS or ResourceMason-TS.
+## Initial sound coverage
 
-## Preserved candidate research list — reference only
+The initial library should prioritise useful, reusable categories such as:
 
-| Candidate | Research direction |
-|---|---|
-| [Leonxlnx/earshot](https://github.com/Leonxlnx/earshot) | Procedural sound effects and Foley variation. |
-| [FoleyCrafter](https://github.com/open-mmlab/FoleyCrafter) | Video-conditioned Foley generation and synchronization research. |
-| [Tango](https://github.com/declare-lab/tango) | Text-to-audio generation research. |
-| [AudioLDM 2](https://github.com/haoheliu/AudioLDM2) | Text/audio-conditioned generation and editing research. |
-| [PANNs / AudioSet tagging](https://github.com/qiuqiangkong/audioset_tagging_cnn) | Audio event classification and tagging. |
-| [Pydub](https://github.com/jiaaro/pydub) | Audio slicing, conversion, concatenation and processing patterns. |
-| [Freesound API documentation](https://freesound.org/docs/api/) | External recording search/retrieval research; rights and attribution must be verified. |
-| [SoundFile](https://github.com/bastibe/python-soundfile) | Audio file I/O and format handling. |
-| MOSS-SoundEffect v2.0 | Text-conditioned sound-effect generation research. |
+- Footsteps: dry leaves, shallow water, wooden floor and snow.
+- Knocking: wooden door and glass door.
+- Water drops: drops into water/tub and drops onto metal.
+- Nature/ambience: rain, breeze and thunder/flash-related effects where a suitable recording exists.
+- Crowd: cheering.
+- Water movement: pouring or emptying a bottle.
+- Suspense: low impact / dramatic boom.
 
-This list is preserved for research only. No listed project, code, package, API or model is an approved dependency. The shared Earshot reference must not be independently vendored or declared as a VideoMason dependency.
+This is a starter coverage guide, not a requirement to collect hundreds of files. Add only useful, properly licensed assets.
 
+## Library and asset catalogue
 
-Latest verified CPU workflow run #53295548791 (run #104) passed all 52 tests, generated and uploaded a five-second WAV draft plus manifest, and removed the temporary local audio asset after upload. Environment metadata now produces distinct rain and wind ambience drafts; perceptual approval remains pending.
+Each admitted asset should have a stable asset ID and a catalogue record containing, where available:
+
+- Descriptive name, category, tags, material/surface, environment and intended use.
+- Original filename, file format, sample rate, channel count and duration.
+- Source platform, original asset URL, creator/uploader and download date.
+- Exact licence name/version, licence URL and required attribution/notice.
+- SHA-256 content hash and catalogue/schema version.
+- Technical QC result and listening-review status.
+
+Keep original source files intact. Any trimming, conversion, gain adjustment, fades or other processing must produce a clearly identified derived copy and retain a link to the original asset and its provenance. Never silently overwrite the source recording.
+
+## Selection and assembly flow
+
+Approved SoundEvent + authoritative timeline
+→ event/request validation
+→ catalogue search and asset suitability ranking
+→ selected source asset(s)
+→ timeline placement and optional approved processing/layering
+→ technical QC and manifest
+→ listening-review/approval gate
+→ timed SFX handoff to SpeechMason-TS.
+
+Selection must respect the Director-approved event, scene, start time, duration and intent. The engine must not invent events or substitute a materially different sound without an explicit suitability decision. It should avoid monotonous repetition when alternatives exist, while preserving deterministic/reproducible selection when required.
+
+## Quality, provenance and storage
+
+- Check file integrity, decodability, duration, sample rate, channels, clipping, silence, unwanted noise and perceptual relevance.
+- Record exact source and licence provenance for every asset; preserve attribution and notices where required.
+- A successful download or technical QC pass is not production approval.
+- Use bounded temporary caching and safe cleanup. Do not place audio assets or model weights in StorageMason-TS.
+- Do not bundle or redistribute raw third-party asset packs. Use assets only within the applicable licence terms.
+- Keep the library portable and avoid unnecessary heavyweight models, hosted inference or GPU dependencies.
+
+## Handoff
+
+Return selected SFX assets/stems with event IDs, scene IDs, timeline placement, duration, processing details, provenance, hashes, QC status and a versioned manifest. SpeechMason-TS validates the handoff and performs final mixing/master export.
+
+## Migration status
+
+The repository previously contained an original procedural SFX renderer, adapter, tests and draft-generation workflow. These describe the superseded generation approach and must not be treated as the target architecture. The migration is to be performed on `phase-1-foundation`; do not modify `main`, HATS or unrelated repositories as part of this work.
+
+The existing contracts, timeline identity checks, WAV QC, manifest/provenance structures, cache-safety foundations and human approval gate should be inspected and retained/adapted where they remain useful. Generation-only code, tests, documentation and CI steps should be retired as part of the verified migration—not silently left presented as the active production path.
+
+## Progress and release gates
+
+Do not claim the library architecture is implemented or production-ready until the catalogue, acquisition/ingestion, selection, timeline handoff, licence checks, QC, tests and real-asset verification are complete. Report progress only from verifiable work. Human listening approval remains distinct from technical test success.
