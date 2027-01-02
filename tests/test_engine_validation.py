@@ -17,7 +17,7 @@ class SfxEngineValidationTests(unittest.TestCase):
                                 intensity=0.8, variation_seed=17)
         self.request = SfxRequest(self.event)
         self.provenance = AssetProvenance("asset-1", "original_generation",
-                                           "local original generator", "original generation")
+                                           "local original generator", "original generation", content_sha256="0" * 64)
         self.review = SfxListeningReview("approved", "listened; event matched; clean", True, True, False)
 
     def test_request_rejects_unsupported_category(self):
