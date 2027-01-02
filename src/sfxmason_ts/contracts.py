@@ -69,16 +69,27 @@ class AssetProvenance:
                 raise ValueError(f"{name} must be omitted or contain non-empty text")
         if not isinstance(self.non_commercial_exception_approved, bool):
             raise ValueError("non_commercial_exception_approved must be a boolean")
-        licence_terms = f"{self.license_name or ''} {self.restrictions or ''}".casefold()
+        license_terms = (self.license_name or "").casefold()
+        restriction_terms = (self.restrictions or "").casefold()
         permission_terms = self.license_or_permission.casefold()
+        no_non_commercial_restriction = any(
+            phrase in restriction_terms for phrase in (
+                "no non-commercial restrictions", "no non commercial restrictions",
+                "no noncommercial restrictions",
+            )
+        )
         non_commercial = (
-            "non-commercial" in licence_terms or "non commercial" in licence_terms
-            or "noncommercial" in licence_terms
+            "non-commercial" in license_terms or "non commercial" in license_terms
+            or "noncommercial" in license_terms
+            or bool(self.license_name and re.search(r"\bnc\b", self.license_name, flags=re.IGNORECASE))
+            or (not no_non_commercial_restriction and (
+                "non-commercial" in restriction_terms or "non commercial" in restriction_terms
+                or "noncommercial" in restriction_terms
+            ))
             or "non-commercial use only" in permission_terms
             or "non commercial use only" in permission_terms
             or "noncommercial use only" in permission_terms
             or bool(re.search(r"\bcc\s*by-nc\b", self.license_or_permission, flags=re.IGNORECASE))
-            or bool(self.license_name and re.search(r"\bnc\b", self.license_name, flags=re.IGNORECASE))
         )
         if non_commercial and not self.non_commercial_exception_approved:
             raise ValueError("non-commercial-only licences require explicit exception approval")
