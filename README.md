@@ -79,9 +79,9 @@ Return selected SFX assets/stems with event IDs, scene IDs, timeline placement, 
 
 ## Migration status
 
-The repository previously contained an original procedural SFX renderer, adapter, tests and draft-generation workflow. These describe the superseded generation approach and must not be treated as the target architecture. The migration is to be performed on `phase-1-foundation`; do not modify `main`, HATS or unrelated repositories as part of this work.
+The procedural renderer, generation adapters, generation-only tests and preview utilities have been retired from `phase-1-foundation`. Director intake now yields approved SoundEvents directly, and provenance contracts accept user-provided or individually approved external library assets. The remaining cache and WAV-QC foundations are retained for adaptation.
 
-The existing contracts, timeline identity checks, WAV QC, manifest/provenance structures, cache-safety foundations and human approval gate should be inspected and retained/adapted where they remain useful. Generation-only code, tests, documentation and CI steps should be retired as part of the verified migration—not silently left presented as the active production path.
+The catalogue, ingestion, deterministic selection, timeline placement, derived-asset processing and versioned library handoff are not yet implemented. This repository is prepared for that implementation; it is not production-ready.
 
 ## Progress and release gates
 
