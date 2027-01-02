@@ -34,7 +34,7 @@ class SfxLibraryPipelineTests(unittest.TestCase):
             self.assertEqual(report.ignored_non_audio, ())
             self.assertEqual(len(report.extracted_sidecars), 1)
             self.assertEqual(Path(report.extracted_sidecars[0]).read_text(encoding="utf-8"),
-                             "user notes" if "SfxMason" in __name__ else "selected instrumental track")
+                             "user notes")
             staged = Path(report.extracted_files[0])
             digest = hashlib.sha256(staged.read_bytes()).hexdigest()
             provenance = AssetProvenance(
