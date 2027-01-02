@@ -120,6 +120,31 @@ class SfxHandoffTests(unittest.TestCase):
                 self.assertEqual(audio.getframerate(), 24000)
                 self.assertEqual(audio.getnframes(), 12000)
 
+    def test_handoff_rejects_pending_human_listening_review(self):
+        import tempfile
+        import wave
+        from pathlib import Path
+        from src.sfxmason_ts.contracts import SfxListeningReview
+        from src.sfxmason_ts.handoff import build_handoff_artifacts
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source = root / "steps.wav"
+            with wave.open(str(source), "wb") as audio:
+                audio.setnchannels(1)
+                audio.setsampwidth(2)
+                audio.setframerate(24000)
+                audio.writeframes(bytes([0x20, 0x00]) * 24000)
+            asset = SfxAsset("steps", str(source), "Footsteps", "footsteps",
+                             (), 1000, AssetProvenance("steps", "user_provided",
+                             "user upload", "permission"), True, False)
+            library = SfxLibrary([asset])
+            placement = library.place(SoundEvent("e", "s", "footsteps",
+                                      "footsteps", 0, True, 500), 1000)
+            pending = SfxListeningReview("pending")
+            with self.assertRaisesRegex(ValueError, "approved human listening review"):
+                build_handoff_artifacts(library, [placement],
+                    {"steps": pending}, root / "handoff")
+
 
 if __name__ == "__main__":
     unittest.main()
