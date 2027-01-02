@@ -96,6 +96,14 @@ class SfxContractTests(unittest.TestCase):
                                "CC BY-NC 4.0", **fields)
         self.assertTrue(item.non_commercial_exception_approved)
 
+    def test_non_commercial_user_provided_asset_is_also_gated(self):
+        with self.assertRaisesRegex(ValueError, "explicit exception"):
+            AssetProvenance(
+                "user-nc", "user_provided", "user upload", "CC BY-NC 4.0",
+                license_name="CC BY-NC 4.0",
+                restrictions="Non-commercial use only",
+            )
+
 
 if __name__ == "__main__":
     unittest.main()
