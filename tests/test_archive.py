@@ -7,7 +7,7 @@ from src.sfxmason_ts.archive import stage_audio_archive
 
 
 class SfxArchiveTests(unittest.TestCase):
-    def test_stages_audio_only_and_reports_other_files(self):
+    def test_stages_audio_and_preserves_licence_sidecars(self):
         with tempfile.TemporaryDirectory() as directory:
             archive = Path(directory) / "sfx.zip"
             with zipfile.ZipFile(archive, "w") as bundle:
@@ -15,7 +15,9 @@ class SfxArchiveTests(unittest.TestCase):
                 bundle.writestr("notes.txt", "ignore")
             report = stage_audio_archive(archive, Path(directory) / "stage")
             self.assertEqual(len(report.extracted_files), 1)
-            self.assertEqual(report.ignored_non_audio, ("notes.txt",))
+            self.assertEqual(report.ignored_non_audio, ())
+            self.assertEqual(len(report.extracted_sidecars), 1)
+            self.assertEqual(Path(report.extracted_sidecars[0]).read_text(encoding="utf-8"), "ignore")
             self.assertEqual(Path(report.extracted_files[0]).read_bytes(), b"wav-data")
 
     def test_rejects_path_traversal(self):
