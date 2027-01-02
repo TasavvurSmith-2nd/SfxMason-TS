@@ -159,6 +159,23 @@ class SfxIngestionTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 process_pcm16_wav(source, output, trim_start_ms=90, trim_end_ms=80)
 
+    def test_loop_wraps_multiple_times_inside_one_processing_block(self):
+        from src.sfxmason_ts.processing import process_pcm16_wav
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / "short.wav"
+            output = Path(directory) / "looped.wav"
+            with wave.open(str(source), "wb") as audio:
+                audio.setnchannels(1)
+                audio.setsampwidth(2)
+                audio.setframerate(100)
+                audio.writeframes(struct.pack("<h", 500) * 10)
+            info = process_pcm16_wav(source, output, loop_duration_ms=500,
+                                     block_frames=4096)
+            self.assertEqual(info.frames, 50)
+            with wave.open(str(output), "rb") as audio:
+                values = struct.unpack("<" + "h" * 50, audio.readframes(50))
+            self.assertEqual(values, (500,) * 50)
+
 
 if __name__ == "__main__":
     unittest.main()
