@@ -22,14 +22,14 @@ class SfxBoundaryTests(unittest.TestCase):
     def test_artifact_rejects_pending_listening_review(self):
         provenance = AssetProvenance("asset1", "original_generation", "local generator", "original", content_sha256="0" * 64)
         with self.assertRaisesRegex(ValueError, "listening review"):
-            SfxArtifact(Path("rain.wav"), "e1", "demo", provenance, 1000, 48000,
+            SfxArtifact(Path("rain.wav"), "e1", "s1", 0, "ambience", "demo", provenance, 1000, 48000,
                         SfxListeningReview("pending"))
 
     def test_artifact_requires_positive_duration(self):
         provenance = AssetProvenance("asset1", "original_generation", "local generator", "original")
         review = SfxListeningReview("approved", "heard end-to-end; event matched", True, True, False)
         with self.assertRaises(ValueError):
-            SfxArtifact(Path("rain.wav"), "e1", "demo", provenance, 0, 48000, review)
+            SfxArtifact(Path("rain.wav"), "e1", "s1", 0, "ambience", "demo", provenance, 0, 48000, review)
 
 
 if __name__ == "__main__":
