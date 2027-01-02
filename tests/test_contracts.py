@@ -43,7 +43,7 @@ class SfxContractTests(unittest.TestCase):
             license_version="1.0",
             restrictions="No additional restrictions",
         )
-        self.assertEqual(item.license_or_permission, "CC0")
+        self.assertEqual(item.license_or_permission, "CC0 1.0 Universal")
 
     def test_invalid_asset_digest_is_rejected(self):
         with self.assertRaises(ValueError):
