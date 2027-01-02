@@ -37,6 +37,7 @@ def _sha256(path: Path) -> str:
 
 
 def decode_to_pcm16_wav(source: Path, destination: Path, *,
+                        sample_rate_hz: int = 24000,
                         max_output_bytes: int = 512 * 1024 * 1024,
                         timeout_seconds: int = 180) -> DecodedAudioInfo:
     """Decode one compressed source locally; preserve the original and never overwrite output."""
@@ -48,6 +49,8 @@ def decode_to_pcm16_wav(source: Path, destination: Path, *,
         raise FileExistsError(target)
     if max_output_bytes <= 44 or timeout_seconds <= 0:
         raise ValueError("decode limits must be positive and output limit must exceed WAV header size")
+    if sample_rate_hz not in (22050, 24000, 44100, 48000):
+        raise ValueError("unsupported normalized sample rate")
     executable = shutil.which("ffmpeg")
     if executable is None:
         raise RuntimeError("FFmpeg is required for compressed audio decoding; install local FFmpeg tools")
@@ -59,8 +62,8 @@ def decode_to_pcm16_wav(source: Path, destination: Path, *,
     try:
         subprocess.run(
             [executable, "-nostdin", "-v", "error", "-i", str(original),
-             "-map", "0:a:0", "-vn", "-c:a", "pcm_s16le", "-threads", "1",
-             "-fs", str(max_output_bytes), "-f", "wav", "-n", str(temporary)],
+             "-map", "0:a:0", "-vn", "-c:a", "pcm_s16le", "-ar", str(sample_rate_hz),
+             "-threads", "1", "-fs", str(max_output_bytes), "-f", "wav", "-n", str(temporary)],
             check=True, capture_output=True, timeout=timeout_seconds,
         )
         if not temporary.is_file() or temporary.stat().st_size > max_output_bytes:
@@ -68,7 +71,7 @@ def decode_to_pcm16_wav(source: Path, destination: Path, *,
         with wave.open(str(temporary), "rb") as audio:
             channels, width = audio.getnchannels(), audio.getsampwidth()
             rate, frames, compression = audio.getframerate(), audio.getnframes(), audio.getcomptype()
-        if compression != "NONE" or width != 2 or channels not in (1, 2) or rate <= 0 or frames <= 0:
+        if compression != "NONE" or width != 2 or channels not in (1, 2) or rate != sample_rate_hz or frames <= 0:
             raise ValueError("decoder output is not valid mono/stereo PCM16 WAV")
         duration_ms = round(frames * 1000 / rate)
         if duration_ms <= 0:
