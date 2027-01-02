@@ -1,4 +1,4 @@
-name: Legacy baseline tests (temporary during library migration)
+name: Library-first foundation contract tests
 
 on:
   push:
@@ -24,5 +24,5 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: Run current baseline tests
+      - name: Run retained foundation contract tests
         run: python -m unittest discover -s tests -v
