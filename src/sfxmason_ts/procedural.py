@@ -79,19 +79,20 @@ class ProceduralSfxRenderer:
 
                 if event.category == "ambience":
                     gust = 0.55 + 0.45 * math.sin(2 * math.pi * 0.13 * t + gust_phase)
-                    value = high_noise * 0.08
+                    value = high_noise * 0.12
                     if "rain" in description or "water" in description:
-                        if rng.random() < 0.00055:
-                            drop_envelope = rng.uniform(0.22, 0.65)
-                            drop_frequency = rng.uniform(650.0, 2100.0)
+                        if rng.random() < 0.00075:
+                            drop_envelope = rng.uniform(0.28, 0.72)
+                            drop_frequency = rng.uniform(650.0, 2400.0)
                         drop_envelope *= 0.9985
                         droplets = drop_envelope * math.sin(2 * math.pi * drop_frequency * t)
-                        value += high_noise * 0.40 + mid_state * 0.12 + droplets * 0.22
+                        # A stronger broadband bed plus sparse transients avoids near-silent drafts.
+                        value += high_noise * 0.78 + mid_state * 0.24 + droplets * 0.34
                     if "wind" in description:
-                        value += low_noise * 0.95 * gust
-                        value += math.sin(2 * math.pi * 47.0 * t) * 0.035 * gust
+                        value += low_noise * 1.65 * gust
+                        value += math.sin(2 * math.pi * 47.0 * t) * 0.065 * gust
                     if not any(word in description for word in ("rain", "water", "wind")):
-                        value += mid_state * 0.28 + high_noise * 0.18
+                        value += mid_state * 0.42 + high_noise * 0.28
                 else:
                     if any(word in description for word in ("step", "foot", "walk", "run")):
                         phase = (t % step_period) / step_period
@@ -108,7 +109,8 @@ class ProceduralSfxRenderer:
                         decay = math.exp(-t * 3.2)
                         value = (high_noise * 0.52 + math.sin(2 * math.pi * 118.0 * t) * 0.18) * decay
 
-                value *= edge * (0.22 + 0.72 * intensity)
+                # Fixed deterministic gain is bounded by the final limiter.
+                value *= edge * (0.22 + 0.72 * intensity) * 2.5
                 sample = int(max(-0.92, min(0.92, value)) * 32767)
                 chunk.extend(struct.pack("<h", sample))
                 if len(chunk) >= 8192:
@@ -119,6 +121,8 @@ class ProceduralSfxRenderer:
 
         qc = inspect_wav(output_path)
         if not qc.passed:
-            raise RuntimeError("generated SFX draft failed technical WAV QC")
+            raise RuntimeError(
+                f"generated SFX draft failed technical WAV/signal QC (RMS {qc.rms_dbfs:.1f} dBFS)"
+            )
         return SfxDraft(output_path.resolve(), event.event_id, duration_ms,
                         self.sample_rate_hz, qc.sha256, qc)
