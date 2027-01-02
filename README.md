@@ -44,8 +44,8 @@ Check event/timing correctness, continuity, variation, clipping, silence, corrup
 
 - Branch: phase-1-foundation. The repository exposes ProceduralSfxEngineAdapter (also available as ProceduralSfxAdapter), a local CPU adapter that validates Director-approved SfxRequest values before generating an unapproved WAV draft.
 - The adapter enforces the renderer's 24 kHz PCM16 WAV limit and validates category, duration, intensity and variation-seed capabilities. It does not bypass the separate human listening-review approval gate.
-- The original renderer uses approved description, material and environment cues for deterministic Foley/ambience textures. Surface-aware footsteps and rain/wind ambience are covered by tests.
-- Latest verified CPU workflow run #53295548791 (run #104) passed 52 tests, generated a 5-second WAV draft and manifest, uploaded the review artifact, and cleaned its temporary audio cache.
+- The original renderer uses approved description, material, environment and perspective cues for deterministic Foley/ambience textures. Surface-aware footsteps, rain/wind ambience, and close-versus-distant balance are covered by tests.
+- Latest verified CPU workflow run #53296288640 (run #109) passed 53 tests, generated a 5-second WAV draft and manifest, uploaded the review artifact, and cleaned its temporary audio cache.
 - SfxArtifact creation still requires an explicit approved human review. Naturalistic production Foley and perceptual approval remain pending; technical QC is not a substitute for listening review.
 - Repository-owned cache integrity, size limits, provenance checks, expiry and safe cleanup remain covered by CI. No audio assets or model weights are stored in StorageMason-TS or ResourceMason-TS.
 
