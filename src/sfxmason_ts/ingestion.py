@@ -1,4 +1,4 @@
-"""Safe local WAV ingestion for user-provided or rights-cleared SFX assets."""
+"""Safe local audio ingestion for user-provided or rights-cleared SFX assets."""
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -7,6 +7,7 @@ import wave
 
 from .contracts import AssetProvenance
 from .library import SfxAsset, SfxLibrary, file_sha256
+from .media_probe import SUPPORTED_COMPRESSED, probe_compressed_audio
 
 
 @dataclass(frozen=True)
@@ -19,23 +20,28 @@ class AudioSourceInfo:
     sample_width_bytes: int
     frames: int
     duration_ms: int
+    codec_name: str = "pcm"
+    container_format: str = "wav"
 
 
 def inspect_source(path: Path) -> AudioSourceInfo:
-    """Inspect an uncompressed PCM WAV without modifying or copying its source."""
+    """Inspect local PCM WAV or compressed audio without modifying the source."""
     target = Path(path).resolve(strict=True)
-    if not target.is_file():
-        raise ValueError("audio source must be a regular file")
+    if not target.is_file() or target.stat().st_size == 0:
+        raise ValueError("audio source must be a non-empty regular file")
     digest = file_sha256(target)
+    if target.suffix.casefold() in SUPPORTED_COMPRESSED:
+        meta = probe_compressed_audio(target)
+        return AudioSourceInfo(str(target), digest, int(meta["size_bytes"]),
+                               int(meta["sample_rate_hz"]), int(meta["channels"]),
+                               0, 0, int(meta["duration_ms"]), str(meta["codec_name"]),
+                               str(meta["container_format"]))
     try:
         with wave.open(str(target), "rb") as audio:
-            channels = audio.getnchannels()
-            width = audio.getsampwidth()
-            rate = audio.getframerate()
-            frames = audio.getnframes()
-            compression = audio.getcomptype()
+            channels, width, rate = audio.getnchannels(), audio.getsampwidth(), audio.getframerate()
+            frames, compression = audio.getnframes(), audio.getcomptype()
     except (wave.Error, EOFError) as exc:
-        raise ValueError("Phase 1 ingestion currently requires a valid WAV source") from exc
+        raise ValueError("source must be a valid PCM WAV or supported compressed audio file") from exc
     if compression != "NONE" or width not in (1, 2, 3, 4):
         raise ValueError("only uncompressed PCM WAV sources are supported")
     if channels not in (1, 2) or rate <= 0 or frames <= 0:
