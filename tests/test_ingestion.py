@@ -78,6 +78,29 @@ class SfxIngestionTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 inspect_source(path)
 
+    def test_compressed_audio_decodes_to_separate_pcm16_copy(self):
+        from src.sfxmason_ts.decode import decode_to_pcm16_wav
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / "steps.mp3"
+            output = Path(directory) / "decoded" / "steps.wav"
+            source.write_bytes(b"source-bytes")
+            def fake_ffmpeg(args, **kwargs):
+                target = Path(args[-1])
+                with wave.open(str(target), "wb") as audio:
+                    audio.setnchannels(1)
+                    audio.setsampwidth(2)
+                    audio.setframerate(24000)
+                    audio.writeframes(bytes([1, 0]) * 2400)
+                return Mock(returncode=0)
+            with patch("src.sfxmason_ts.decode.shutil.which", return_value="/usr/bin/ffmpeg"), patch("src.sfxmason_ts.decode.subprocess.run", side_effect=fake_ffmpeg):
+                info = decode_to_pcm16_wav(source, output)
+            self.assertEqual(info.duration_ms, 100)
+            self.assertEqual(info.channels, 1)
+            self.assertEqual(source.read_bytes(), b"source-bytes")
+            self.assertTrue(output.is_file())
+            with self.assertRaises(FileExistsError):
+                decode_to_pcm16_wav(source, output)
+
 
 if __name__ == "__main__":
     unittest.main()
