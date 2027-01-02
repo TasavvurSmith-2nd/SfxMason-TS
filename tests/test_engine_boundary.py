@@ -19,7 +19,7 @@ class SfxBoundaryTests(unittest.TestCase):
             SfxCapabilities("demo", frozenset(), True, True, True)
 
     def test_artifact_rejects_pending_listening_review(self):
-        provenance = AssetProvenance("asset1", "original_generation", "local generator", "original")
+        provenance = AssetProvenance("asset1", "original_generation", "local generator", "original", content_sha256="0" * 64)
         with self.assertRaisesRegex(ValueError, "listening review"):
             SfxArtifact(Path("rain.wav"), "e1", "demo", provenance, 1000, 48000,
                         SfxListeningReview("pending"))
