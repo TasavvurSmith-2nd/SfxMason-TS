@@ -52,6 +52,21 @@ class SfxLibraryTests(unittest.TestCase):
             target.write_bytes(b"sample")
             self.assertEqual(len(file_sha256(target)), 64)
 
+    def test_source_path_must_stay_inside_library_root(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory) / "library"
+            root.mkdir()
+            outside = Path(directory) / "outside.wav"
+            outside.write_bytes(b"source")
+            item = asset()
+            from src.sfxmason_ts.library import verify_asset_file
+            item = SfxAsset(item.asset_id, "../outside.wav", item.name, item.category,
+                            item.tags, item.duration_ms, item.provenance,
+                            item.rights_verified, item.listening_approved,
+                            item.material, item.environment)
+            with self.assertRaises(ValueError):
+                verify_asset_file(item, root)
+
 
 if __name__ == "__main__":
     unittest.main()
