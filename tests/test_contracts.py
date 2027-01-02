@@ -65,6 +65,37 @@ class SfxContractTests(unittest.TestCase):
                 license_version="1.0", restrictions="No additional restrictions",
             )
 
+    def test_non_commercial_external_licence_requires_explicit_exception(self):
+        fields = dict(
+            attribution="Attribution required",
+            source_url="https://example.org/track",
+            creator="Example Artist",
+            license_url="https://creativecommons.org/licenses/by-nc/4.0/",
+            downloaded_on="2027-01-02",
+            license_name="CC BY-NC 4.0",
+            license_version="4.0",
+            restrictions="Non-commercial use only",
+        )
+        with self.assertRaisesRegex(ValueError, "explicit exception"):
+            AssetProvenance("nc-track", "approved_external", "Example source",
+                            "CC BY-NC 4.0", **fields)
+
+    def test_explicit_non_commercial_exception_is_preserved(self):
+        fields = dict(
+            attribution="Attribution required",
+            source_url="https://example.org/track",
+            creator="Example Artist",
+            license_url="https://creativecommons.org/licenses/by-nc/4.0/",
+            downloaded_on="2027-01-02",
+            license_name="CC BY-NC 4.0",
+            license_version="4.0",
+            restrictions="Non-commercial use only",
+            non_commercial_exception_approved=True,
+        )
+        item = AssetProvenance("nc-track", "approved_external", "Example source",
+                               "CC BY-NC 4.0", **fields)
+        self.assertTrue(item.non_commercial_exception_approved)
+
 
 if __name__ == "__main__":
     unittest.main()
