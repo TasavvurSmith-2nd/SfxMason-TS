@@ -82,15 +82,24 @@ class ProceduralSfxRenderer:
                     value = high_noise * 0.12
                     if "rain" in description or "water" in description:
                         if rng.random() < 0.00075:
-                            drop_envelope = rng.uniform(0.28, 0.72)
-                            drop_frequency = rng.uniform(650.0, 2400.0)
-                        drop_envelope *= 0.9985
-                        droplets = drop_envelope * math.sin(2 * math.pi * drop_frequency * t)
-                        # A stronger broadband bed plus sparse transients avoids near-silent drafts.
-                        value += high_noise * 0.78 + mid_state * 0.24 + droplets * 0.34
+                            drop_envelope = rng.uniform(0.48, 0.95)
+                            drop_frequency = rng.uniform(720.0, 3100.0)
+                        # Short resonant droplets sit over a continuous rain bed;
+                        # the faster decay makes individual drops perceptible.
+                        drop_envelope *= 0.988
+                        drop_phase = 2 * math.pi * drop_frequency * t
+                        droplets = drop_envelope * (
+                            math.sin(drop_phase)
+                            + 0.32 * math.sin(2.0 * drop_phase)
+                            + 0.12 * math.sin(3.0 * drop_phase)
+                        )
+                        value += high_noise * 0.88 + mid_state * 0.28 + droplets * 0.62
+                        if rng.random() < 0.00007:
+                            value += rng.uniform(-0.72, 0.72)
                     if "wind" in description:
-                        value += low_noise * 1.65 * gust
-                        value += math.sin(2 * math.pi * 47.0 * t) * 0.065 * gust
+                        value += low_noise * 1.9 * gust
+                        value += math.sin(2 * math.pi * 43.0 * t) * 0.11 * gust
+                        value += math.sin(2 * math.pi * 86.0 * t + 0.4) * 0.025 * gust
                     if not any(word in description for word in ("rain", "water", "wind")):
                         value += mid_state * 0.42 + high_noise * 0.28
                 else:
