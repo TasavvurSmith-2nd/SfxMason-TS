@@ -1,7 +1,7 @@
 import unittest
 from pathlib import Path
 
-from src.sfxmason_ts.contracts import AssetProvenance, SoundEvent
+from src.sfxmason_ts.contracts import AssetProvenance, SfxListeningReview, SoundEvent
 from src.sfxmason_ts.engine import (
     SfxRequest, SfxCapabilities, SfxArtifact,
     validate_sfx_request, validate_sfx_artifact,
@@ -18,6 +18,7 @@ class SfxEngineValidationTests(unittest.TestCase):
         self.request = SfxRequest(self.event)
         self.provenance = AssetProvenance("asset-1", "original_generation",
                                            "local original generator", "original generation")
+        self.review = SfxListeningReview("approved", "listened; event matched; clean", True, True, False)
 
     def test_request_rejects_unsupported_category(self):
         event = SoundEvent("e2", "s1", "thunder", "weather", 0, True)
@@ -31,13 +32,13 @@ class SfxEngineValidationTests(unittest.TestCase):
 
     def test_artifact_must_reference_same_event(self):
         artifact = SfxArtifact(Path("footsteps.wav"), "other-event", "sfx-demo",
-                               self.provenance, 1500, 48000)
+                               self.provenance, 1500, 48000, self.review)
         with self.assertRaisesRegex(ValueError, "event_id"):
             validate_sfx_artifact(self.request, artifact, self.capabilities)
 
     def test_artifact_must_match_timing_tolerance(self):
         artifact = SfxArtifact(Path("footsteps.wav"), "event-1", "sfx-demo",
-                               self.provenance, 1900, 48000)
+                               self.provenance, 1900, 48000, self.review)
         with self.assertRaisesRegex(ValueError, "tolerance"):
             validate_sfx_artifact(self.request, artifact, self.capabilities)
 
