@@ -48,6 +48,9 @@ def write_sfx_manifest(event: SoundEvent, draft: SfxDraft, output_path: Path) ->
             "required_checks": ["event_relevance", "naturalness", "unwanted_artifacts"],
         },
         "provenance": {
+            "asset_id": f"sfx-{event.event_id}-{draft.sha256[:12]}",
+            "content_sha256": draft.sha256,
+            "source_repository": "SfxMason-TS",
             "acquisition_route": "procedural",
             "source": "original SfxMason-TS CPU procedural renderer",
             "license_or_permission": "original generated audio; no third-party sample or model assets used",
