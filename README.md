@@ -5,7 +5,7 @@
 SfxMason-TS is a curated sound-effects library and selection/assembly engine. It does **not** synthesize or procedurally generate sound effects in the approved Phase 1 direction.
 
 - HyperAutomation-TS (HATS) owns story/scene decisions, approved sound events and the authoritative timeline.
-- SfxMason-TS maintains the curated SFX catalogue, matches approved events to suitable assets, and prepares timed SFX placements/stems.
+- SfxMason-TS maintains the curated SFX catalogue, matches approved events to suitable assets, and prepares timed SFX placements/stems. Selection is deterministic but varies among equal-ranked matches; callers can pass recent asset IDs to avoid immediate repetition.
 - SpeechMason-TS owns the shared final audio mix and master export.
 - BgmMason-TS owns instrumental background music.
 - SfxMason must not generate speech, dialogue or BGM, and must not invent story events.
