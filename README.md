@@ -3,7 +3,7 @@
 ## Five governing rules
 1. Study candidates as research inspiration; design and implement original methods.
 2. Candidates are reference-only: never integrate, depend on, fork, vendor, copy or ship candidate code, models, weights, packages or adapters.
-3. Keep development practical on Android/GitHub, lightweight and CPU-first where feasible, reproducible and GitHub Actions-friendly.
+3. All audio rendering and inference must execute locally on CPU, including on GitHub Actions runners; no GPU requirement or hosted inference/API. Keep it lightweight, reproducible and Android-practical.
 4. Pause and ask the user about material blockers, trade-offs, unclear requirements and licensing concerns.
 5. Report verifiable per-repository and overall progress with milestone notes; percentages are not time estimates.
 
