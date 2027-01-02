@@ -65,6 +65,11 @@ class SfxLibraryPipelineTests(unittest.TestCase):
             )
             self.assertEqual(len(artifacts), 1)
             artifact = artifacts[0]
+            self.assertEqual(artifact.trim_start_ms, 0)
+            self.assertEqual(artifact.trim_end_ms, 500)
+            self.assertEqual(artifact.fade_in_ms, 40)
+            self.assertEqual(artifact.fade_out_ms, 40)
+            self.assertFalse(artifact.looped)
             manifest = build_manifest(library, [placement], "request-01", 1000)
             self.assertTrue(manifest["production_ready"])
             self.assertEqual(
