@@ -118,6 +118,18 @@ class SfxLibraryTests(unittest.TestCase):
         with self.assertRaises(LookupError):
             library.place(event, 5000)
 
+    def test_placement_varies_deterministically_and_avoids_recent_assets(self):
+        library = SfxLibrary([asset("a-leaves"), asset("b-leaves"), asset("c-leaves")])
+        first_event = SoundEvent("e1", "s1", "footsteps on leaves", "footsteps", 0, True,
+                                 material="leaves", environment="outdoor")
+        second_event = SoundEvent("e2", "s1", "footsteps on leaves", "footsteps", 800, True,
+                                  material="leaves", environment="outdoor")
+        first = library.place(first_event, 5000)
+        second = library.place(second_event, 5000, previous_asset_ids=(first.asset_id,))
+        repeated = library.place(second_event, 5000, previous_asset_ids=(first.asset_id,))
+        self.assertNotEqual(first.asset_id, second.asset_id)
+        self.assertEqual(second, repeated)
+
 
 if __name__ == "__main__":
     unittest.main()
