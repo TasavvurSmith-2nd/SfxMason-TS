@@ -1,17 +1,17 @@
-name: Contract tests and CPU audio preview
+name: Legacy baseline tests (temporary during library migration)
 
 on:
   push:
-    branches: [main, phase-1-foundation]
+    branches: [phase-1-foundation]
   pull_request:
-    branches: [main, phase-1-foundation]
+    branches: [phase-1-foundation]
   workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
-  unit-tests:
+  legacy-baseline:
     runs-on: ubuntu-latest
     steps:
       - name: Initialize SHA-256 Git checkout
@@ -24,20 +24,5 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: Run standard-library unit tests
+      - name: Run current baseline tests
         run: python -m unittest discover -s tests -v
-      - name: Generate short CPU audio draft for human review
-        run: python tools/render_preview.py
-        env:
-          PYTHONPATH: .
-      - name: Upload temporary listening-review draft and manifest
-        uses: actions/upload-artifact@v4
-        with:
-          name: ${{ github.event.repository.name }}-cpu-audio-draft
-          path: preview-output/*
-          retention-days: 1
-      - name: Clean temporary local audio cache after artifact upload
-        if: always()
-        run: python tools/cleanup_preview_cache.py
-        env:
-          PYTHONPATH: .
