@@ -1,4 +1,5 @@
 import hashlib
+import shutil
 import struct
 import tempfile
 import unittest
@@ -88,6 +89,45 @@ class SfxLibraryPipelineTests(unittest.TestCase):
                 self.assertEqual(audio.getframerate(), 24000)
                 self.assertEqual(audio.getnframes(), 12000)
             self.assertEqual(original.read_bytes(), original_bytes)
+
+    @unittest.skipUnless(shutil.which("ffmpeg"), "local FFmpeg is not installed")
+    def test_compressed_flac_source_runs_through_full_handoff(self):
+        import subprocess
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            wav_source = root / "source.wav"
+            flac_source = root / "source.flac"
+            with wave.open(str(wav_source), "wb") as audio:
+                audio.setnchannels(1)
+                audio.setsampwidth(2)
+                audio.setframerate(48000)
+                audio.writeframes(struct.pack("<h", 1400) * 24000)
+            subprocess.run([shutil.which("ffmpeg"), "-nostdin", "-v", "error", "-y",
+                            "-i", str(wav_source), "-c:a", "flac", str(flac_source)],
+                           check=True, capture_output=True, timeout=30)
+            digest = hashlib.sha256(flac_source.read_bytes()).hexdigest()
+            provenance = AssetProvenance("compressed-steps", "user_provided",
+                                          "local FLAC fixture", "test permission",
+                                          content_sha256=digest)
+            library = SfxLibrary()
+            asset = register_asset(library, flac_source, asset_id="compressed-steps",
+                                   name="Footsteps leaves", category="footsteps",
+                                   tags=("leaves",), provenance=provenance,
+                                   rights_verified=True)
+            library.record_review(asset.asset_id, SfxListeningReview(
+                "approved", "Listened and approved.", True, True, False
+            ))
+            event = SoundEvent("flac-event", "scene-1", "footsteps leaves",
+                               "footsteps", 0, True, 250)
+            placement = library.place(event, 1000)
+            artifact = build_handoff_artifacts(
+                library, [placement], None, root / "handoff"
+            )[0]
+            self.assertEqual(artifact.source_codec_name, "flac")
+            self.assertEqual(artifact.source_sample_rate_hz, 48000)
+            with wave.open(str(artifact.path), "rb") as output:
+                self.assertEqual(output.getframerate(), 24000)
+                self.assertEqual(output.getnframes(), 6000)
 
 
 if __name__ == "__main__":
