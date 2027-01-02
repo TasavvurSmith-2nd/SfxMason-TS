@@ -34,6 +34,6 @@ def approve_procedural_sfx_draft(
         content_sha256=draft.sha256,
     )
     return SfxArtifact(
-        draft.path, event.event_id, draft.engine_id, provenance,
-        draft.duration_ms, draft.sample_rate_hz, review,
+        draft.path, event.event_id, event.scene_id, event.start_ms, event.category,
+        draft.engine_id, provenance, draft.duration_ms, draft.sample_rate_hz, review,
     )
