@@ -68,3 +68,29 @@ class AssetProvenance:
             raise ValueError("content_sha256 must be a 64-character hexadecimal SHA-256 digest")
         if self.attribution is not None and not self.attribution.strip():
             raise ValueError("attribution must be omitted or contain non-empty text")
+
+
+@dataclass(frozen=True)
+class SfxListeningReview:
+    """Human review gate for event relevance and perceptual quality."""
+    status: str  # pending, approved, rejected
+    reviewer_note: str = ""
+    event_matches: Optional[bool] = None
+    naturalness_acceptable: Optional[bool] = None
+    unwanted_artifacts: Optional[bool] = None
+
+    def __post_init__(self) -> None:
+        if self.status not in ("pending", "approved", "rejected"):
+            raise ValueError("status must be pending, approved, or rejected")
+        if not isinstance(self.reviewer_note, str):
+            raise ValueError("reviewer_note must be text")
+        checks = (self.event_matches, self.naturalness_acceptable, self.unwanted_artifacts)
+        if any(value is not None and not isinstance(value, bool) for value in checks):
+            raise ValueError("SFX review checks must be booleans or None")
+        if self.status == "approved":
+            if self.event_matches is not True or self.naturalness_acceptable is not True:
+                raise ValueError("approval requires explicit event-match and quality approval")
+            if self.unwanted_artifacts is not False:
+                raise ValueError("approval requires confirmation that unwanted artifacts are absent")
+            if not self.reviewer_note.strip():
+                raise ValueError("approval requires a human listening-review note")
