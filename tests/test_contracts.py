@@ -30,14 +30,29 @@ class SfxContractTests(unittest.TestCase):
             AssetProvenance("a1", "approved_external", "source url", "")
 
     def test_external_asset_provenance_is_accepted(self):
-        item = AssetProvenance("a1", "approved_external", "approved source", "CC0",
-                               content_sha256="a" * 64)
+        item = AssetProvenance(
+            "a1", "approved_external", "Free Music Archive track",
+            "CC0 1.0 Universal",
+            attribution="No attribution required under CC0",
+            source_url="https://freemusicarchive.org/example-track",
+            creator="Example Artist",
+            license_url="https://creativecommons.org/publicdomain/zero/1.0/",
+            downloaded_on="2027-01-02",
+            content_sha256="a" * 64,
+            license_name="CC0 1.0 Universal",
+            license_version="1.0",
+            restrictions="No additional restrictions",
+        )
         self.assertEqual(item.license_or_permission, "CC0")
 
     def test_invalid_asset_digest_is_rejected(self):
         with self.assertRaises(ValueError):
             AssetProvenance("a1", "original_generation", "internal generator", "original",
                             content_sha256="not-a-digest")
+
+    def test_external_asset_requires_complete_licence_provenance(self):
+        with self.assertRaisesRegex(ValueError, "complete source"):
+            AssetProvenance("a1", "approved_external", "external source", "CC-BY")
 
 
 if __name__ == "__main__":
