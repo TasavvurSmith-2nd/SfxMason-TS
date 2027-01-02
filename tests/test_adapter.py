@@ -26,6 +26,9 @@ class ProceduralSfxAdapterTests(unittest.TestCase):
             )
             artifact = approve_procedural_sfx_draft(event, draft, review)
             self.assertEqual(artifact.event_id, event.event_id)
+            self.assertEqual(artifact.scene_id, event.scene_id)
+            self.assertEqual(artifact.start_ms, event.start_ms)
+            self.assertEqual(artifact.category, event.category)
             self.assertEqual(artifact.provenance.content_sha256, draft.sha256)
             self.assertEqual(adapter.capabilities.engine_id, draft.engine_id)
 
