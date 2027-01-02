@@ -81,6 +81,45 @@ class SfxHandoffTests(unittest.TestCase):
             with wave.open(str(artifact.path), "rb") as audio:
                 self.assertEqual(audio.getnframes(), 9600)
 
+    def test_handoff_resamples_non_24khz_source_to_mixer_contract(self):
+        import hashlib
+        import struct
+        import tempfile
+        import wave
+        from pathlib import Path
+        from unittest.mock import patch
+        from src.sfxmason_ts.contracts import SfxListeningReview
+        from src.sfxmason_ts.handoff import build_handoff_artifacts
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source = root / "steps.wav"
+            with wave.open(str(source), "wb") as audio:
+                audio.setnchannels(1)
+                audio.setsampwidth(2)
+                audio.setframerate(48000)
+                audio.writeframes(struct.pack("<h", 800) * 48000)
+            digest = hashlib.sha256(source.read_bytes()).hexdigest()
+            asset = SfxAsset("steps", str(source), "Footsteps", "footsteps", (),
+                             1000, AssetProvenance("steps", "user_provided",
+                             "user upload", "permission"), True, True, sha256=digest)
+            library = SfxLibrary([asset])
+            placement = library.place(SoundEvent("e", "s", "footsteps",
+                                      "footsteps", 0, True, 500), 1000)
+            review = SfxListeningReview("approved", "Reviewed.", True, True, False)
+            def fake_decode(src, dst, *, sample_rate_hz=24000, **kwargs):
+                self.assertEqual(sample_rate_hz, 24000)
+                with wave.open(str(dst), "wb") as audio:
+                    audio.setnchannels(1)
+                    audio.setsampwidth(2)
+                    audio.setframerate(sample_rate_hz)
+                    audio.writeframes(struct.pack("<h", 800) * 24000)
+            with patch("src.sfxmason_ts.handoff.decode_to_pcm16_wav", side_effect=fake_decode):
+                artifact = build_handoff_artifacts(library, [placement],
+                    {"steps": review}, root / "handoff")[0]
+            with wave.open(str(artifact.path), "rb") as audio:
+                self.assertEqual(audio.getframerate(), 24000)
+                self.assertEqual(audio.getnframes(), 12000)
+
 
 if __name__ == "__main__":
     unittest.main()
