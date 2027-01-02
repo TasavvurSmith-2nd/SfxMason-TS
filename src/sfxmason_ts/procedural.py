@@ -54,6 +54,7 @@ class ProceduralSfxRenderer:
         rng = random.Random(seed)
         # Include approved material and environment hints in acoustic path selection.
         description = " ".join(value.lower() for value in (event.description, event.material or "", event.environment or "") if value)
+        perspective = (event.perspective or "").lower()
         intensity = max(0.0, min(1.0, float(event.intensity)))
         low_state = 0.0
         mid_state = 0.0
@@ -145,6 +146,12 @@ class ProceduralSfxRenderer:
                         value = (high_noise * 0.52 + math.sin(2 * math.pi * 118.0 * t) * 0.18) * decay
 
                 # Fixed deterministic gain is bounded by the final limiter.
+                # Approved perspective metadata changes distance/foreground balance.
+                # Distant sounds are softer and darker; close sounds retain more transient detail.
+                if any(word in perspective for word in ("distant", "far", "background")):
+                    value = value * 0.62 + low_state * 0.10
+                elif any(word in perspective for word in ("close", "near", "foreground")):
+                    value *= 1.12
                 value *= edge * (0.22 + 0.72 * intensity) * 2.5
                 sample = int(max(-0.92, min(0.92, value)) * 32767)
                 chunk.extend(struct.pack("<h", sample))
