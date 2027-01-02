@@ -27,6 +27,24 @@ class LocalAssetCacheTests(unittest.TestCase):
             self.assertEqual(removed, (asset_path,))
             self.assertFalse(asset_path.exists())
 
+    def test_explicit_cleanup_removes_audio_and_metadata(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            asset_path = root / "approved-after-review.wav"
+            asset_path.write_bytes(b"short-lived-audio")
+            cache = LocalAssetCache(AssetCachePolicy(root, max_bytes=1024, ttl_seconds=3600))
+            provenance = AssetProvenance(
+                "reviewed-asset", "procedural", "local-renderer",
+                "original generated audio; no third-party samples",
+            )
+            asset = cache.register("reviewed-asset", asset_path, provenance, now_epoch=2000)
+            metadata = tuple(cache.metadata_root.glob("*.json"))
+            self.assertEqual(len(metadata), 1)
+            self.assertTrue(cache.cleanup(asset))
+            self.assertFalse(asset_path.exists())
+            self.assertFalse(metadata[0].exists())
+            self.assertFalse(cache.cleanup(asset))
+
     def test_rejects_outside_path_and_changed_asset_bytes(self):
         with tempfile.TemporaryDirectory() as tmp, tempfile.TemporaryDirectory() as outside:
             root = Path(tmp).resolve()
