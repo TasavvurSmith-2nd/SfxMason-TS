@@ -11,7 +11,6 @@ def packet():
         "issued_by": "HyperAutomation-TS/Director",
         "approved": True,
         "timeline_duration_ms": 6000,
-        "output": {"format": "wav", "sample_rate_hz": 48000},
         "events": [{
             "event_id": "axe-fall", "scene_id": "scene-1",
             "description": "A metal axe falls into a pond with a short splash.",
@@ -24,7 +23,7 @@ def packet():
 class DirectorSfxIntakeTests(unittest.TestCase):
     def test_accepts_approved_hats_instruction(self):
         job = parse_director_instruction(packet())
-        self.assertEqual(job.requests[0].event.event_id, "axe-fall")
+        self.assertEqual(job.events[0].event_id, "axe-fall")
         self.assertEqual(job.requests[0].event.start_ms, 1000)
 
     def test_rejects_unapproved_job(self):
