@@ -36,3 +36,8 @@ jobs:
           name: ${{ github.event.repository.name }}-cpu-audio-draft
           path: preview-output/*
           retention-days: 1
+      - name: Clean temporary local audio cache after artifact upload
+        if: always()
+        run: python tools/cleanup_preview_cache.py
+        env:
+          PYTHONPATH: .
