@@ -210,6 +210,48 @@ class SfxIngestionTests(unittest.TestCase):
                 self.assertEqual(audio.getframerate(), 24000)
                 self.assertEqual(audio.getsampwidth(), 2)
 
+    @unittest.skipUnless(shutil.which("ffmpeg") and shutil.which("ffprobe"),
+                         "local FFmpeg/FFprobe tools are not installed")
+    def test_all_supported_compressed_formats_decode_locally_when_encoders_exist(self):
+        import subprocess
+        from src.sfxmason_ts.decode import decode_to_pcm16_wav
+        from src.sfxmason_ts.media_probe import probe_compressed_audio
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source_wav = root / "source.wav"
+            with wave.open(str(source_wav), "wb") as audio:
+                audio.setnchannels(1)
+                audio.setsampwidth(2)
+                audio.setframerate(48000)
+                audio.writeframes(struct.pack("<h", 1200) * 12000)
+            cases = (
+                ("mp3", "libmp3lame", ("-q:a", "5")),
+                ("flac", "flac", ()),
+                ("ogg", "libvorbis", ("-q:a", "4")),
+                ("m4a", "aac", ("-b:a", "96k")),
+                ("aac", "aac", ("-b:a", "96k", "-f", "adts")),
+            )
+            checked = []
+            for extension, codec, extra_args in cases:
+                compressed = root / f"source.{extension}"
+                command = [shutil.which("ffmpeg"), "-nostdin", "-v", "error",
+                           "-y", "-i", str(source_wav), "-c:a", codec,
+                           *extra_args, str(compressed)]
+                try:
+                    subprocess.run(command, check=True, capture_output=True, timeout=30)
+                except subprocess.CalledProcessError:
+                    continue
+                metadata = probe_compressed_audio(compressed)
+                decoded = root / f"decoded-{extension}.wav"
+                info = decode_to_pcm16_wav(compressed, decoded)
+                self.assertGreaterEqual(info.duration_ms, 200)
+                self.assertLessEqual(info.duration_ms, 350)
+                self.assertEqual(info.sample_rate_hz, 24000)
+                self.assertEqual(info.channels, 1)
+                self.assertGreater(metadata["duration_ms"], 0)
+                checked.append(extension)
+            self.assertIn("flac", checked)
+
 
 if __name__ == "__main__":
     unittest.main()
