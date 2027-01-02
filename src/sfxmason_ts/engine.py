@@ -46,12 +46,10 @@ class SfxArtifact:
     sample_rate_hz: int
 
     def __post_init__(self) -> None:
-        if self.event_id != self.provenance.asset_id and not self.event_id:
-            raise ValueError("event_id is required")
+        if not self.event_id or not self.engine_id or not self.path.name:
+            raise ValueError("event_id, engine_id and artifact path are required")
         if self.duration_ms <= 0 or self.sample_rate_hz <= 0:
             raise ValueError("audio duration and sample rate must be positive")
-        if not self.engine_id or not self.path.name:
-            raise ValueError("engine_id and artifact path are required")
 
 
 @runtime_checkable
@@ -60,3 +58,33 @@ class SfxEngine(Protocol):
     def capabilities(self) -> SfxCapabilities: ...
 
     def generate(self, request: SfxRequest) -> SfxArtifact: ...
+
+
+def validate_sfx_request(request: SfxRequest, capabilities: SfxCapabilities) -> None:
+    """Reject event briefs the selected generator cannot honour."""
+    event = request.event
+    if event.category not in capabilities.categories:
+        raise ValueError(f"engine does not support SFX category: {event.category}")
+    if event.duration_ms is not None and not capabilities.supports_duration_control:
+        raise ValueError("engine cannot honour requested event duration")
+    if event.intensity != 0.5 and not capabilities.supports_intensity_control:
+        raise ValueError("engine cannot honour requested event intensity")
+    if event.variation_seed is not None and not capabilities.supports_variation_seed:
+        raise ValueError("engine cannot honour requested variation seed")
+
+
+def validate_sfx_artifact(request: SfxRequest, artifact: SfxArtifact,
+                          capabilities: SfxCapabilities) -> None:
+    """Bind generated audio to its Director-approved event and provenance."""
+    if artifact.engine_id != capabilities.engine_id:
+        raise ValueError("artifact engine_id does not match selected engine")
+    if artifact.event_id != request.event.event_id:
+        raise ValueError("artifact event_id does not match approved event")
+    if artifact.sample_rate_hz != request.sample_rate_hz:
+        raise ValueError("artifact sample rate does not match request")
+    if not artifact.provenance.source.strip() or not artifact.provenance.license_or_permission.strip():
+        raise ValueError("artifact provenance and rights evidence are required")
+    if request.event.duration_ms is not None and abs(
+        artifact.duration_ms - request.event.duration_ms
+    ) > request.event.tolerance_ms:
+        raise ValueError("artifact duration exceeds approved event timing tolerance")
