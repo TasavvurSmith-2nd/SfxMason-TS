@@ -73,13 +73,21 @@ def build_handoff_artifacts(
             raise ValueError("SFX source hash changed after catalogue registration")
         safe = re.sub(r"[^A-Za-z0-9._-]+", "_", placement.event_id).strip("._-") or "event"
         decoded = _pcm16_source(source, destination, f"{safe}-{source_hash[:10]}")
-        with wave.open(str(decoded), "rb") as audio:
-            source_duration = round(audio.getnframes() * 1000 / audio.getframerate())
-        if placement.duration_ms > source_duration:
-            raise ValueError("SFX placement exceeds source duration; automatic looping is not permitted")
-        derived_path = destination / f"{safe}-{source_hash[:10]}-handoff.wav"
-        derived = process_pcm16_wav(decoded, derived_path, trim_end_ms=placement.duration_ms)
-        provenance = replace(asset.provenance, content_sha256=derived.output_sha256)
+        try:
+            with wave.open(str(decoded), "rb") as audio:
+                source_duration = round(audio.getnframes() * 1000 / audio.getframerate())
+            if placement.duration_ms > source_duration:
+                raise ValueError("SFX placement exceeds source duration; automatic looping is not permitted")
+            derived_path = destination / f"{safe}-{source_hash[:10]}-handoff.wav"
+            derived = process_pcm16_wav(decoded, derived_path, trim_end_ms=placement.duration_ms)
+            from .wav_qc import inspect_wav
+            qc = inspect_wav(derived_path)
+            if not qc.passed:
+                derived_path.unlink(missing_ok=True)
+                raise ValueError("derived handoff audio failed technical WAV QC")
+        finally:
+            if decoded != source:
+                decoded.unlink(missing_ok=True)
         artifacts.append(SfxHandoffArtifact(
             derived_path, placement.event_id, placement.scene_id, placement.start_ms,
             placement.duration_ms, "SfxMason-TS-library-v1", provenance, review, source_hash
