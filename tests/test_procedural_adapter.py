@@ -4,7 +4,7 @@ from pathlib import Path
 
 from src.sfxmason_ts.contracts import SoundEvent
 from src.sfxmason_ts.engine import SfxRequest
-from src.sfxmason_ts.procedural_adapter import ProceduralSfxAdapter
+from src.sfxmason_ts.procedural_adapter import ProceduralSfxAdapter, ProceduralSfxEngineAdapter
 
 
 class ProceduralSfxAdapterTests(unittest.TestCase):
@@ -14,6 +14,9 @@ class ProceduralSfxAdapterTests(unittest.TestCase):
             True, duration_ms=650, intensity=0.75, variation_seed=17,
             material="gravel", environment="outdoor",
         )
+
+    def test_architecture_engine_adapter_name_is_exported(self):
+        self.assertIs(ProceduralSfxEngineAdapter, ProceduralSfxAdapter)
 
     def test_adapter_generates_a_real_unapproved_cpu_draft(self):
         with tempfile.TemporaryDirectory() as directory:
