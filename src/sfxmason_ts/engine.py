@@ -1,4 +1,4 @@
-"""Replaceable SFX generation/acquisition boundary; no renderer is bundled."""
+"""Production SFX artifact contract; procedural drafts require human approval before handoff."""
 from __future__ import annotations
 
 from dataclasses import dataclass
