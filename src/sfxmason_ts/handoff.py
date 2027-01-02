@@ -70,7 +70,7 @@ def build_handoff_artifacts(
         asset = by_id.get(placement.asset_id)
         if asset is None:
             raise ValueError(f"placement references unknown asset: {placement.asset_id}")
-        review = reviews.get(asset.asset_id)
+        review = (reviews or {}).get(asset.asset_id) or asset.listening_review
         if not asset.rights_verified or not asset.listening_approved:
             raise ValueError("SFX asset must have verified rights and approved listening review")
         if not isinstance(review, SfxListeningReview) or review.status != "approved":
@@ -124,7 +124,7 @@ def build_manifest(library: SfxLibrary, placements: Iterable[SfxPlacement],
         asset = by_id[placement.asset_id]
         if placement.start_ms < 0 or placement.duration_ms <= 0 or placement.start_ms + placement.duration_ms > timeline_duration_ms:
             raise ValueError("placement falls outside the authoritative timeline")
-        review = (reviews or {}).get(asset.asset_id)
+        review = (reviews or {}).get(asset.asset_id) or asset.listening_review
         if review is not None and not isinstance(review, SfxListeningReview):
             raise ValueError("SFX review records must use SfxListeningReview")
         rows.append({
