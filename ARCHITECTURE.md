@@ -106,6 +106,10 @@ Original files remain immutable. Trimming, conversion, fades, gain changes or ot
 - Ordinary CI must not bulk-download external audio. Use small synthetic test fixtures or user-approved test assets with clear rights.
 - External acquisition is an explicit ingestion operation, not a hidden network dependency during normal rendering.
 
+## Current implementation note
+
+The first local ingestion adapter currently accepts uncompressed PCM WAV (mono/stereo, 8/16/24/32-bit) and records duration, sample rate, channels, size and SHA-256 without modifying the source. MP3/FLAC/OGG decoding and ZIP extraction are not yet implemented; uploaded archives must be safely inspected and extracted in a later ingestion layer before registration. Registration starts listening review as pending. Technical inspection does not replace event-relevance or human listening approval.
+
 ## Migration and acceptance gates
 
 1. Preserve and inspect event/timeline contracts, artifact identity, QC, manifest, cache integrity and approval foundations.
