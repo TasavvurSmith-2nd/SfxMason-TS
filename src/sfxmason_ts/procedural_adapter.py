@@ -52,3 +52,7 @@ class ProceduralSfxAdapter:
         ) > request.event.tolerance_ms:
             raise RuntimeError("SFX renderer duration exceeds approved timing tolerance")
         return draft
+
+
+# Explicit architecture-facing adapter name.
+ProceduralSfxEngineAdapter = ProceduralSfxAdapter
