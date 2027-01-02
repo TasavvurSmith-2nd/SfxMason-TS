@@ -26,6 +26,11 @@ class SfxAsset:
     environment: str | None = None
     sha256: str | None = None
     listening_review: SfxListeningReview | None = None
+    source_codec_name: str | None = None
+    source_container_format: str | None = None
+    source_sample_rate_hz: int | None = None
+    source_channels: int | None = None
+    source_size_bytes: int | None = None
 
     def __post_init__(self) -> None:
         for field in ("asset_id", "path", "name", "category"):
@@ -41,6 +46,16 @@ class SfxAsset:
             raise ValueError("unverified rights cannot enter the selectable catalogue")
         if self.sha256 is not None and not re.fullmatch(r"[0-9a-f]{64}", self.sha256):
             raise ValueError("sha256 must be a lowercase hexadecimal digest")
+        for name in ("source_codec_name", "source_container_format"):
+            value = getattr(self, name)
+            if value is not None and (not isinstance(value, str) or not value.strip()):
+                raise ValueError(f"{name} must be omitted or contain non-empty text")
+        for name in ("source_sample_rate_hz", "source_channels", "source_size_bytes"):
+            value = getattr(self, name)
+            if value is not None and (isinstance(value, bool) or not isinstance(value, int) or value <= 0):
+                raise ValueError(f"{name} must be a positive integer")
+        if self.source_channels is not None and self.source_channels not in (1, 2):
+            raise ValueError("source_channels must be mono or stereo")
         if self.listening_review is not None:
             if not isinstance(self.listening_review, SfxListeningReview):
                 raise ValueError("listening_review must be an SfxListeningReview")
