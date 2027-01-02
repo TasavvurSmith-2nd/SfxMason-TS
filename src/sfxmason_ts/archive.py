@@ -8,6 +8,7 @@ import zipfile
 
 
 AUDIO_EXTENSIONS = {".wav", ".mp3", ".flac", ".ogg", ".m4a", ".aac"}
+SIDECAR_EXTENSIONS = {".txt", ".md", ".json", ".pdf"}
 DEFAULT_MAX_FILES = 500
 DEFAULT_MAX_MEMBER_BYTES = 250 * 1024 * 1024
 DEFAULT_MAX_TOTAL_BYTES = 1024 * 1024 * 1024
@@ -19,6 +20,7 @@ class ArchiveReport:
     extracted_files: tuple[str, ...]
     ignored_non_audio: tuple[str, ...]
     total_bytes: int
+    extracted_sidecars: tuple[str, ...] = ()
 
 
 def stage_audio_archive(archive_path: Path, destination: Path, *,
@@ -35,13 +37,14 @@ def stage_audio_archive(archive_path: Path, destination: Path, *,
         raise ValueError("archive safety limits must be positive")
     root.mkdir(parents=True, exist_ok=True)
     extracted: list[str] = []
+    sidecars: list[str] = []
     ignored: list[str] = []
     total = 0
     with zipfile.ZipFile(archive, "r") as bundle:
         members = bundle.infolist()
         if len(members) > max_files:
             raise ValueError("archive contains too many entries")
-        planned: list[tuple[zipfile.ZipInfo, Path]] = []
+        planned: list[tuple[zipfile.ZipInfo, Path, bool]] = []
         for item in members:
             name = item.filename
             if "\\" in name:
@@ -63,16 +66,19 @@ def stage_audio_archive(archive_path: Path, destination: Path, *,
                 raise ValueError("archive exceeds total uncompressed size limit")
             if item.file_size and (item.compress_size == 0 or item.file_size / item.compress_size > max_compression_ratio):
                 raise ValueError("archive member compression ratio exceeds safety limit")
-            if rel.suffix.casefold() not in AUDIO_EXTENSIONS:
+            suffix = rel.suffix.casefold()
+            if suffix not in AUDIO_EXTENSIONS and suffix not in SIDECAR_EXTENSIONS:
                 ignored.append(name)
                 continue
-            target = (root / Path(*rel.parts)).resolve()
+            is_sidecar = suffix in SIDECAR_EXTENSIONS
+            relative_target = (Path("_metadata") / Path(*rel.parts)) if is_sidecar else Path(*rel.parts)
+            target = (root / relative_target).resolve()
             try:
                 target.relative_to(root)
             except ValueError as exc:
                 raise ValueError("archive member escapes staging directory") from exc
-            planned.append((item, target))
-        for item, target in planned:
+            planned.append((item, target, is_sidecar))
+        for item, target, is_sidecar in planned:
             target.parent.mkdir(parents=True, exist_ok=True)
             try:
                 target.relative_to(root)
@@ -84,5 +90,8 @@ def stage_audio_archive(archive_path: Path, destination: Path, *,
                     if not block:
                         break
                     output.write(block)
-            extracted.append(str(target))
-    return ArchiveReport(tuple(extracted), tuple(ignored), total)
+            if is_sidecar:
+                sidecars.append(str(target))
+            else:
+                extracted.append(str(target))
+    return ArchiveReport(tuple(extracted), tuple(ignored), total, tuple(sidecars))
