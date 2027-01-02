@@ -18,6 +18,7 @@ class SfxHandoffTests(unittest.TestCase):
         self.assertEqual(manifest["placements"][0]["placement"]["scene_id"], "scene-2")
         self.assertEqual(manifest["placements"][0]["asset"]["provenance"]["license_or_permission"],
                          "user permission")
+        self.assertTrue(manifest["production_ready"])
 
     def test_manifest_rejects_out_of_timeline_placement(self):
         asset = SfxAsset("a1", "library/steps.wav", "Footsteps leaves", "footsteps",
