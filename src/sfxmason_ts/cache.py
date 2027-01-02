@@ -152,16 +152,30 @@ class LocalAssetCache:
     def cleanup(self, asset: AcquiredAsset) -> bool:
         target = asset.path.resolve()
         try:
-            target.relative_to(self.root)
+            relative = target.relative_to(self.root)
         except ValueError as exc:
             raise ValueError("refusing to delete an asset outside this cache root") from exc
-        existed = target.is_file()
-        target.unlink(missing_ok=True)
+
+        matched_metadata: list[Path] = []
         for metadata in self.metadata_root.glob("*.json"):
             try:
                 payload = json.loads(metadata.read_text(encoding="utf-8"))
             except (OSError, json.JSONDecodeError):
                 continue
-            if payload.get("sha256") == asset.sha256 and payload.get("asset_id") == asset.asset_id:
-                metadata.unlink(missing_ok=True)
+            if (
+                payload.get("asset_id") == asset.asset_id
+                and payload.get("sha256") == asset.sha256
+                and payload.get("relative_path") == relative.as_posix()
+            ):
+                matched_metadata.append(metadata)
+        if not matched_metadata:
+            return False
+
+        existed = target.is_file()
+        if existed:
+            if target.stat().st_size != asset.size_bytes or self._sha256(target) != asset.sha256:
+                raise ValueError("refusing to delete a modified cached asset")
+            target.unlink()
+        for metadata in matched_metadata:
+            metadata.unlink(missing_ok=True)
         return existed
