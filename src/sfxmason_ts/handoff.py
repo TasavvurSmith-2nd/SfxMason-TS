@@ -50,6 +50,8 @@ def build_handoff_artifacts(
     placements: Iterable[SfxPlacement],
     reviews: Mapping[str, SfxListeningReview],
     output_dir: Path,
+    *,
+    processing_by_event: Mapping[str, Mapping[str, int | float]] | None = None,
 ) -> tuple[SfxHandoffArtifact, ...]:
     """Create event-length PCM16 derivatives; only explicitly reviewed assets hand off."""
     destination = Path(output_dir).resolve()
@@ -57,6 +59,14 @@ def build_handoff_artifacts(
     by_id = {asset.asset_id: asset for asset in library.assets}
     artifacts = []
     for placement in placements:
+        settings = dict((processing_by_event or {}).get(placement.event_id, {}))
+        allowed = {"trim_start_ms", "fade_in_ms", "fade_out_ms", "gain_db"}
+        if set(settings) - allowed:
+            raise ValueError("unsupported per-placement processing setting")
+        trim_start_ms = settings.get("trim_start_ms", 0)
+        fade_in_ms = settings.get("fade_in_ms", 0)
+        fade_out_ms = settings.get("fade_out_ms", 0)
+        gain_db = settings.get("gain_db", 0.0)
         asset = by_id.get(placement.asset_id)
         if asset is None:
             raise ValueError(f"placement references unknown asset: {placement.asset_id}")
@@ -77,10 +87,14 @@ def build_handoff_artifacts(
         try:
             with wave.open(str(decoded), "rb") as audio:
                 source_duration = round(audio.getnframes() * 1000 / audio.getframerate())
-            if placement.duration_ms > source_duration:
+            if trim_start_ms + placement.duration_ms > source_duration:
                 raise ValueError("SFX placement exceeds source duration; automatic looping is not permitted")
             derived_path = destination / f"{safe}-{source_hash[:10]}-handoff.wav"
-            derived = process_pcm16_wav(decoded, derived_path, trim_end_ms=placement.duration_ms)
+            derived = process_pcm16_wav(
+                decoded, derived_path, trim_start_ms=trim_start_ms,
+                trim_end_ms=trim_start_ms + placement.duration_ms,
+                fade_in_ms=fade_in_ms, fade_out_ms=fade_out_ms, gain_db=gain_db,
+            )
             from .wav_qc import inspect_wav
             qc = inspect_wav(derived_path)
             if not qc.passed:
