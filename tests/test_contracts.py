@@ -104,6 +104,12 @@ class SfxContractTests(unittest.TestCase):
                 restrictions="Non-commercial use only",
             )
 
+    def test_non_commercial_permission_text_cannot_bypass_gate(self):
+        with self.assertRaisesRegex(ValueError, "explicit exception"):
+            AssetProvenance(
+                "user-nc-text", "user_provided", "user upload", "CC BY-NC 4.0",
+            )
+
 
 if __name__ == "__main__":
     unittest.main()
