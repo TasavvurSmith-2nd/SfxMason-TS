@@ -169,7 +169,7 @@ def file_sha256(path: Path) -> str:
 
 
 
-def duplicate_asset_hashes(library) -> dict[str, tuple[str, ...]]:
+def duplicate_asset_hashes(library: SfxLibrary) -> dict[str, tuple[str, ...]]:
     """Report byte-identical registered assets without deleting or merging them."""
     grouped: dict[str, list[str]] = {}
     for asset in library.assets:
