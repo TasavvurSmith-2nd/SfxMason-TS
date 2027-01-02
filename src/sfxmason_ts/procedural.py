@@ -14,6 +14,7 @@ import struct
 import wave
 
 from .contracts import SoundEvent
+from .wav_qc import WavQC, inspect_wav
 
 
 @dataclass(frozen=True)
@@ -23,6 +24,7 @@ class SfxDraft:
     duration_ms: int
     sample_rate_hz: int
     sha256: str
+    qc: WavQC
     engine_id: str = "sfx-procedural-cpu-v1"
     status: str = "draft_requires_listening_review"
 
@@ -85,6 +87,8 @@ class ProceduralSfxRenderer:
                     chunk.clear()
             if chunk:
                 wav.writeframesraw(chunk)
-        digest = hashlib.sha256(output_path.read_bytes()).hexdigest()
+        qc = inspect_wav(output_path)
+        if not qc.passed:
+            raise RuntimeError("generated SFX draft failed technical WAV QC")
         return SfxDraft(output_path.resolve(), event.event_id, duration_ms,
-                        self.sample_rate_hz, digest)
+                        self.sample_rate_hz, qc.sha256, qc)
