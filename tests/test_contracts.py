@@ -54,6 +54,17 @@ class SfxContractTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "complete source"):
             AssetProvenance("a1", "approved_external", "external source", "CC-BY")
 
+    def test_external_asset_rejects_invalid_download_date(self):
+        with self.assertRaisesRegex(ValueError, "ISO date"):
+            AssetProvenance(
+                "a2", "approved_external", "Approved external audio",
+                "CC0 1.0 Universal", attribution="No attribution required",
+                source_url="https://example.org/track", creator="Example Artist",
+                license_url="https://creativecommons.org/publicdomain/zero/1.0/",
+                downloaded_on="yesterday", license_name="CC0 1.0 Universal",
+                license_version="1.0", restrictions="No additional restrictions",
+            )
+
 
 if __name__ == "__main__":
     unittest.main()
