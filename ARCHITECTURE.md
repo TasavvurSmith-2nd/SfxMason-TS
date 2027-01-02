@@ -10,7 +10,7 @@ This document is synchronized with the locked scope in README. Candidate reposit
 4. Raise material blockers and decisions to the user; do not silently change locked requirements.
 5. Report evidence-based progress per repository and overall. Percentages represent verified milestones, not time estimates.
 
-The current phase-1-foundation implementation includes an original standard-library CPU procedural draft renderer for Foley/ambience and a PCM16 WAV technical-QC inspector. Tests and GitHub Actions verify real WAV generation and technical checks; this does not establish naturalistic production Foley or human listening approval.
+The current phase-1-foundation implementation includes an original standard-library CPU procedural draft renderer, a PCM16 WAV technical-QC inspector, and a concrete ProceduralSfxEngineAdapter that validates SfxRequest values before producing SfxDraft output. GitHub Actions verifies generated WAVs and technical checks; this does not establish naturalistic production Foley or human listening approval.
 
 ## Purpose and ownership
 
@@ -137,3 +137,12 @@ Do not store audio assets or model weights in StorageMason-TS. Use temporary, si
 - Temporary cache cleanup is tested.
 - CPU CI verifies contracts, determinism, timing, format, and manifests.
 - Production approval requires human listening review.
+
+
+## Verified implementation status — 2027-01-02
+
+- `ProceduralSfxEngineAdapter` validates Director-approved SfxRequest contracts, WAV-only output and the fixed 24 kHz handoff rate before invoking the renderer.
+- The renderer supports deterministic foley and ambience drafts, with seeded variation, rain/water droplets, wind layers, bounded duration and PCM16 output.
+- The latest Actions preview run #54 generated a 5-second rain/wind WAV. Technical QC passed at 24 kHz mono PCM16, RMS −7.80 dBFS, with no clipped samples.
+- `SfxDraft` remains explicitly pending listening review. The adapter does not bypass the approval gate; only a human-approved SfxListeningReview can create a final SfxArtifact.
+- Naturalistic Foley, richer external-source acquisition, and perceptual approval remain unfinished. No assets or model weights are stored in StorageMason-TS or ResourceMason-TS.
