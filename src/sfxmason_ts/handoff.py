@@ -88,6 +88,7 @@ def build_handoff_artifacts(
         finally:
             if decoded != source:
                 decoded.unlink(missing_ok=True)
+        provenance = replace(asset.provenance, content_sha256=derived.output_sha256)
         artifacts.append(SfxHandoffArtifact(
             derived_path, placement.event_id, placement.scene_id, placement.start_ms,
             placement.duration_ms, "SfxMason-TS-library-v1", provenance, review, source_hash
