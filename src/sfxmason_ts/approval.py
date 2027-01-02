@@ -1,6 +1,8 @@
 """Human-review approval gate for procedural SFX drafts."""
 from __future__ import annotations
 
+import hashlib
+
 from .contracts import AssetProvenance, SfxListeningReview, SoundEvent
 from .engine import SfxArtifact
 from .procedural import SfxDraft
@@ -14,6 +16,14 @@ def approve_procedural_sfx_draft(
         raise ValueError("draft event_id does not match approved SoundEvent")
     if not draft.qc.passed or draft.sha256 != draft.qc.sha256:
         raise ValueError("SFX draft failed technical QC or hash verification")
+    if not draft.path.is_file():
+        raise FileNotFoundError(f"generated SFX draft is missing: {draft.path}")
+    digest = hashlib.sha256()
+    with draft.path.open("rb") as handle:
+        for block in iter(lambda: handle.read(1024 * 1024), b""):
+            digest.update(block)
+    if digest.hexdigest() != draft.sha256.lower():
+        raise ValueError("SFX draft bytes changed after technical QC")
     if review.status != "approved":
         raise ValueError("human listening review must be approved before SFX handoff")
     provenance = AssetProvenance(
