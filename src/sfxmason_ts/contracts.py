@@ -88,7 +88,7 @@ class AssetProvenance:
             non_commercial = (
                 "non-commercial" in terms or "non commercial" in terms
                 or "noncommercial" in terms
-                or bool(re.search(r"\\bnc\\b", self.license_name, flags=re.IGNORECASE))
+                or bool(re.search(r"\bnc\b", self.license_name, flags=re.IGNORECASE))
             )
             if non_commercial and not self.non_commercial_exception_approved:
                 raise ValueError("non-commercial-only licences require explicit exception approval")
