@@ -6,11 +6,11 @@ This document is synchronized with the locked scope in README. Candidate reposit
 
 1. Study candidate methods only as inspiration for original design.
 2. Do not integrate any candidate or candidate-derived implementation.
-3. Keep development Android-phone and GitHub compatible: lightweight, CPU-first where feasible, reproducible tests, minimal setup, and GitHub Actions-friendly.
+3. All audio rendering and inference must execute locally on CPU, including on GitHub Actions runners; no GPU requirement or hosted inference/API. Keep it lightweight, reproducible, Android-phone compatible and GitHub Actions-friendly.
 4. Raise material blockers and decisions to the user; do not silently change locked requirements.
 5. Report evidence-based progress per repository and overall. Percentages represent verified milestones, not time estimates.
 
-This is an architecture plan, not proof that a renderer, tests, CI, or production Foley currently exists.
+The current phase-1-foundation implementation includes an original standard-library CPU procedural draft renderer for Foley/ambience and a PCM16 WAV technical-QC inspector. Tests and GitHub Actions verify real WAV generation and technical checks; this does not establish naturalistic production Foley or human listening approval.
 
 ## Purpose and ownership
 
