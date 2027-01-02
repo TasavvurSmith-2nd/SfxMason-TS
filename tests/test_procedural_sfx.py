@@ -56,6 +56,27 @@ class ProceduralSfxTests(unittest.TestCase):
             self.assertTrue(gravel_draft.qc.passed)
             self.assertTrue(wood_draft.qc.passed)
 
+
+    def test_environment_metadata_changes_ambience_texture(self):
+        rain = SoundEvent(
+            "ambience", "scene", "continuous outdoor ambience", "ambience", 0,
+            True, duration_ms=1200, intensity=0.7, variation_seed=19,
+            environment="rain",
+        )
+        wind = SoundEvent(
+            "ambience", "scene", "continuous outdoor ambience", "ambience", 0,
+            True, duration_ms=1200, intensity=0.7, variation_seed=19,
+            environment="wind",
+        )
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            renderer = ProceduralSfxRenderer()
+            rain_draft = renderer.render_draft(rain, root / "rain.wav")
+            wind_draft = renderer.render_draft(wind, root / "wind.wav")
+            self.assertNotEqual(rain_draft.sha256, wind_draft.sha256)
+            self.assertTrue(rain_draft.qc.passed)
+            self.assertTrue(wind_draft.qc.passed)
+
     def test_duration_and_format_limits_are_explicit(self):
         renderer = ProceduralSfxRenderer()
         with tempfile.TemporaryDirectory() as directory:
