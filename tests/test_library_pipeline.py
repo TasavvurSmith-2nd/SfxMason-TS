@@ -81,6 +81,12 @@ class SfxLibraryPipelineTests(unittest.TestCase):
             self.assertFalse(artifact.looped)
             manifest = build_manifest(library, [placement], "request-01", 1000)
             self.assertTrue(manifest["production_ready"])
+            asset_manifest = manifest["placements"][0]["asset"]
+            self.assertEqual(asset_manifest["source_media"]["codec_name"], "pcm")
+            self.assertEqual(asset_manifest["source_media"]["container_format"], "wav")
+            self.assertEqual(asset_manifest["source_media"]["sample_rate_hz"], 24000)
+            self.assertEqual(asset_manifest["source_media"]["channels"], 1)
+            self.assertGreater(asset_manifest["source_media"]["size_bytes"], 44)
             self.assertEqual(
                 manifest["placements"][0]["asset"]["listening_review"]["reviewer_note"],
                 approved.reviewer_note,
