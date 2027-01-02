@@ -11,7 +11,7 @@ class AssetLifecycleTests(unittest.TestCase):
     def setUp(self):
         self.policy = AssetCachePolicy(Path("/tmp/owned-audio-cache"), 10_000_000, 3600)
         self.provenance = AssetProvenance(
-            "asset-1", "original_generation", "repo-owned generator",
+            "asset-1", "user_provided", "repo-owned generator",
             "original generation", content_sha256="a" * 64,
         )
 
