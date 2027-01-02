@@ -31,6 +31,19 @@ class SfxHandoffTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             build_manifest(library, [placement], "request-1", 2500)
 
+    def test_pending_review_blocks_production_readiness(self):
+        asset = SfxAsset("a1", "library/steps.wav", "Footsteps leaves", "footsteps",
+                         ("leaves",), 3000,
+                         AssetProvenance("a1", "user_provided", "user upload", "user permission"),
+                         True, False)
+        library = SfxLibrary([asset])
+        event = SoundEvent("e1", "s1", "footsteps leaves", "footsteps", 1000, True, 2000)
+        placement = library.place(event, 5000)
+        manifest = build_manifest(library, [placement], "request-1", 5000)
+        self.assertFalse(manifest["production_ready"])
+        self.assertEqual(manifest["review_required_asset_ids"], ["a1"])
+
+
 
 if __name__ == "__main__":
     unittest.main()
