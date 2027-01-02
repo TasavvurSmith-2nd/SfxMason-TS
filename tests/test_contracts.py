@@ -110,6 +110,14 @@ class SfxContractTests(unittest.TestCase):
                 "user-nc-text", "user_provided", "user upload", "CC BY-NC 4.0",
             )
 
+    def test_no_non_commercial_restriction_statement_is_not_misclassified(self):
+        item = AssetProvenance(
+            "commercial-ok", "user_provided", "user upload", "CC BY 4.0",
+            license_name="CC BY 4.0",
+            restrictions="No non-commercial restrictions",
+        )
+        self.assertFalse(item.non_commercial_exception_approved)
+
 
 if __name__ == "__main__":
     unittest.main()
