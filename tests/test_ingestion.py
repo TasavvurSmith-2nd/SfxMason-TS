@@ -202,6 +202,22 @@ class SfxIngestionTests(unittest.TestCase):
             metadata = probe_compressed_audio(compressed)
             self.assertEqual(metadata["codec_name"], "flac")
             info = decode_to_pcm16_wav(compressed, decoded)
+            source_info = inspect_source(compressed)
+            provenance = AssetProvenance(
+                "real-flac", "user_provided", "local FLAC test fixture", "test permission",
+                content_sha256=source_info.sha256,
+            )
+            library = SfxLibrary()
+            registered = register_asset(
+                library, compressed, asset_id="real-flac", name="FLAC test",
+                category="ambience", tags=("test",), provenance=provenance,
+                rights_verified=True,
+            )
+            self.assertEqual(registered.source_codec_name, "flac")
+            self.assertEqual(registered.source_container_format, "flac")
+            self.assertEqual(registered.source_sample_rate_hz, 48000)
+            self.assertEqual(registered.source_channels, 1)
+            self.assertEqual(registered.source_size_bytes, compressed.stat().st_size)
             self.assertEqual(info.sample_rate_hz, 24000)
             self.assertEqual(info.channels, 1)
             self.assertEqual(info.duration_ms, 250)
@@ -251,6 +267,8 @@ class SfxIngestionTests(unittest.TestCase):
                 self.assertGreater(metadata["duration_ms"], 0)
                 checked.append(extension)
             self.assertIn("flac", checked)
+            self.assertGreaterEqual(len(checked), 4, f"formats exercised: {checked}")
+            print("Compressed formats exercised:", ", ".join(checked))
 
 
 if __name__ == "__main__":
