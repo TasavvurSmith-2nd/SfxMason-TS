@@ -116,6 +116,19 @@ def file_sha256(path: Path) -> str:
     return digest.hexdigest()
 
 
+
+def duplicate_asset_hashes(library) -> dict[str, tuple[str, ...]]:
+    """Report byte-identical registered assets without deleting or merging them."""
+    grouped: dict[str, list[str]] = {}
+    for asset in library.assets:
+        if asset.sha256:
+            grouped.setdefault(asset.sha256, []).append(asset.asset_id)
+    return {
+        digest: tuple(sorted(asset_ids))
+        for digest, asset_ids in sorted(grouped.items())
+        if len(asset_ids) > 1
+    }
+
 def write_catalogue(path: Path, library: SfxLibrary) -> None:
     """Write a deterministic JSON index; source audio is never copied or modified."""
     rows = []
