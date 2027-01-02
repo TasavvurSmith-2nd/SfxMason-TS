@@ -39,6 +39,8 @@ def write_sfx_manifest(event: SoundEvent, draft: SfxDraft, output_path: Path) ->
         "technical_qc": {
             "passed": draft.qc.passed,
             "peak_abs": draft.qc.peak_abs,
+            "rms_abs": draft.qc.rms_abs,
+            "rms_dbfs": draft.qc.rms_dbfs,
             "clipped_samples": draft.qc.clipped_samples,
             "zero_samples": draft.qc.zero_samples,
             "total_samples": draft.qc.total_samples,
