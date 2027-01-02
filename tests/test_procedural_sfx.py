@@ -26,6 +26,31 @@ class ProceduralSfxTests(unittest.TestCase):
                 self.assertEqual(wav.getnframes(), 18000)
                 self.assertGreater(wav.getnframes(), 0)
 
+    def test_seeded_rendering_is_reproducible_and_variation_seed_changes_output(self):
+        base = SoundEvent("steps", "scene", "footsteps on gravel", "foley", 0,
+                          True, duration_ms=500, intensity=0.6, variation_seed=4)
+        changed = SoundEvent("steps", "scene", "footsteps on gravel", "foley", 0,
+                             True, duration_ms=500, intensity=0.6, variation_seed=5)
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            renderer = ProceduralSfxRenderer()
+            first = renderer.render_draft(base, root / "first.wav")
+            second = renderer.render_draft(base, root / "second.wav")
+            third = renderer.render_draft(changed, root / "third.wav")
+            self.assertEqual(first.sha256, second.sha256)
+            self.assertNotEqual(first.sha256, third.sha256)
+
+    def test_duration_and_format_limits_are_explicit(self):
+        renderer = ProceduralSfxRenderer()
+        with tempfile.TemporaryDirectory() as directory:
+            long_event = SoundEvent("long", "s", "impact", "foley", 0,
+                                    True, duration_ms=30001)
+            with self.assertRaisesRegex(ValueError, "limited"):
+                renderer.render_draft(long_event, Path(directory) / "long.wav")
+            normal = SoundEvent("format", "s", "impact", "foley", 0, True)
+            with self.assertRaisesRegex(ValueError, "WAV only"):
+                renderer.render_draft(normal, Path(directory) / "sound.flac")
+
     def test_unapproved_and_unsupported_events_are_rejected(self):
         renderer = ProceduralSfxRenderer()
         with tempfile.TemporaryDirectory() as directory:
