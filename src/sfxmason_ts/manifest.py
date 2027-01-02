@@ -43,6 +43,10 @@ def write_sfx_manifest(event: SoundEvent, draft: SfxDraft, output_path: Path) ->
             "zero_samples": draft.qc.zero_samples,
             "total_samples": draft.qc.total_samples,
         },
+        "listening_review": {
+            "status": "pending",
+            "required_checks": ["event_relevance", "naturalness", "unwanted_artifacts"],
+        },
         "provenance": {
             "acquisition_route": "procedural",
             "source": "original SfxMason-TS CPU procedural renderer",
