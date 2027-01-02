@@ -60,6 +60,8 @@ def register_asset(library: SfxLibrary, path: Path, *, asset_id: str, name: str,
     if not rights_verified:
         raise ValueError("rights must be verified before catalogue admission")
     asset = SfxAsset(asset_id, info.path, name, category, tags, info.duration_ms,
-                     provenance, True, False, material, environment, info.sha256, SfxListeningReview("pending"))
+                     provenance, True, False, material, environment, info.sha256, SfxListeningReview("pending"),
+                     info.codec_name, info.container_format, info.sample_rate_hz,
+                     info.channels, info.size_bytes)
     library.add(asset)
     return asset
