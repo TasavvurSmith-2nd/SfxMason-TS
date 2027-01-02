@@ -9,6 +9,7 @@ import zipfile
 
 AUDIO_EXTENSIONS = {".wav", ".mp3", ".flac", ".ogg", ".m4a", ".aac"}
 SIDECAR_EXTENSIONS = {".txt", ".md", ".json", ".pdf"}
+SIDECAR_FILENAMES = {"license", "copying", "notice", "attribution", "readme", "credits"}
 DEFAULT_MAX_FILES = 500
 DEFAULT_MAX_MEMBER_BYTES = 250 * 1024 * 1024
 DEFAULT_MAX_TOTAL_BYTES = 1024 * 1024 * 1024
@@ -70,7 +71,7 @@ def stage_audio_archive(archive_path: Path, destination: Path, *,
             if suffix not in AUDIO_EXTENSIONS and suffix not in SIDECAR_EXTENSIONS:
                 ignored.append(name)
                 continue
-            is_sidecar = suffix in SIDECAR_EXTENSIONS
+            is_sidecar = suffix in SIDECAR_EXTENSIONS or rel.name.casefold() in SIDECAR_FILENAMES
             relative_target = (Path("_metadata") / Path(*rel.parts)) if is_sidecar else Path(*rel.parts)
             target = (root / relative_target).resolve()
             try:
