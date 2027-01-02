@@ -22,6 +22,7 @@ class SfxManifestTests(unittest.TestCase):
             self.assertEqual(payload["output"]["sha256"], draft.sha256)
             self.assertTrue(payload["technical_qc"]["passed"])
             self.assertEqual(payload["provenance"]["acquisition_route"], "procedural")
+            self.assertEqual(payload["listening_review"]["status"], "pending")
 
     def test_manifest_rejects_mismatched_event(self):
         event = SoundEvent("e1", "s1", "rain", "ambience", 0, True)
