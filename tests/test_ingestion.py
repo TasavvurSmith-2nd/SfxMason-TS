@@ -101,6 +101,63 @@ class SfxIngestionTests(unittest.TestCase):
             with self.assertRaises(FileExistsError):
                 decode_to_pcm16_wav(source, output)
 
+    def test_non_destructive_trim_fades_gain_and_loop(self):
+        from src.sfxmason_ts.processing import process_pcm16_wav
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / "source.wav"
+            output = Path(directory) / "derived.wav"
+            with wave.open(str(source), "wb") as audio:
+                audio.setnchannels(1)
+                audio.setsampwidth(2)
+                audio.setframerate(1000)
+                audio.writeframes(struct.pack("<h", 1000) * 1000)
+            original = source.read_bytes()
+            info = process_pcm16_wav(source, output, trim_start_ms=100,
+                                     trim_end_ms=500, fade_in_ms=50,
+                                     fade_out_ms=50, gain_db=3.0,
+                                     loop_duration_ms=800, block_frames=73)
+            self.assertEqual(info.frames, 800)
+            self.assertTrue(info.looped)
+            self.assertEqual(source.read_bytes(), original)
+            self.assertEqual(info.source_sha256, __import__("hashlib").sha256(original).hexdigest())
+            self.assertNotEqual(info.source_sha256, info.output_sha256)
+            with wave.open(str(output), "rb") as audio:
+                self.assertEqual(audio.getnframes(), 800)
+                samples = struct.unpack("<" + "h" * 800, audio.readframes(800))
+            self.assertLess(abs(samples[0]), abs(samples[100]))
+            self.assertLess(abs(samples[-1]), abs(samples[700]))
+
+    def test_rejects_clipping_and_does_not_publish_partial_file(self):
+        from src.sfxmason_ts.processing import process_pcm16_wav
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / "loud.wav"
+            output = Path(directory) / "too-loud.wav"
+            with wave.open(str(source), "wb") as audio:
+                audio.setnchannels(1)
+                audio.setsampwidth(2)
+                audio.setframerate(1000)
+                audio.writeframes(struct.pack("<h", 30000) * 100)
+            with self.assertRaisesRegex(ValueError, "clip"):
+                process_pcm16_wav(source, output, gain_db=6.0)
+            self.assertFalse(output.exists())
+
+    def test_refuses_overwrite_and_bad_trim(self):
+        from src.sfxmason_ts.processing import process_pcm16_wav
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / "source.wav"
+            output = Path(directory) / "derived.wav"
+            with wave.open(str(source), "wb") as audio:
+                audio.setnchannels(1)
+                audio.setsampwidth(2)
+                audio.setframerate(1000)
+                audio.writeframes(struct.pack("<h", 1000) * 100)
+            output.write_bytes(b"keep")
+            with self.assertRaises(FileExistsError):
+                process_pcm16_wav(source, output)
+            output.unlink()
+            with self.assertRaises(ValueError):
+                process_pcm16_wav(source, output, trim_start_ms=90, trim_end_ms=80)
+
 
 if __name__ == "__main__":
     unittest.main()
