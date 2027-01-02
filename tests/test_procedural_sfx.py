@@ -42,6 +42,20 @@ class ProceduralSfxTests(unittest.TestCase):
             self.assertEqual(first.sha256, second.sha256)
             self.assertNotEqual(first.sha256, third.sha256)
 
+    def test_surface_descriptors_change_footstep_texture(self):
+        gravel = SoundEvent("surface", "scene", "footsteps on gravel", "foley", 0,
+                            True, duration_ms=600, intensity=0.7, variation_seed=9)
+        wood = SoundEvent("surface", "scene", "footsteps on wooden floor", "foley", 0,
+                          True, duration_ms=600, intensity=0.7, variation_seed=9)
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            renderer = ProceduralSfxRenderer()
+            gravel_draft = renderer.render_draft(gravel, root / "gravel.wav")
+            wood_draft = renderer.render_draft(wood, root / "wood.wav")
+            self.assertNotEqual(gravel_draft.sha256, wood_draft.sha256)
+            self.assertTrue(gravel_draft.qc.passed)
+            self.assertTrue(wood_draft.qc.passed)
+
     def test_duration_and_format_limits_are_explicit(self):
         renderer = ProceduralSfxRenderer()
         with tempfile.TemporaryDirectory() as directory:
