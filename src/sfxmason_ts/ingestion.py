@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from pathlib import Path
 import wave
 
-from .contracts import AssetProvenance
+from .contracts import AssetProvenance, SfxListeningReview
 from .library import SfxAsset, SfxLibrary, file_sha256
 from .media_probe import SUPPORTED_COMPRESSED, probe_compressed_audio
 
@@ -60,6 +60,6 @@ def register_asset(library: SfxLibrary, path: Path, *, asset_id: str, name: str,
     if not rights_verified:
         raise ValueError("rights must be verified before catalogue admission")
     asset = SfxAsset(asset_id, info.path, name, category, tags, info.duration_ms,
-                     provenance, True, False, material, environment, info.sha256)
+                     provenance, True, False, material, environment, info.sha256, SfxListeningReview("pending"))
     library.add(asset)
     return asset
