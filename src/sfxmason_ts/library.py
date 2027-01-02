@@ -1,14 +1,14 @@
 """Curated SFX catalogue and deterministic Director-event matching."""
 from __future__ import annotations
 
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 import hashlib
 import json
 from pathlib import Path
 import re
 from typing import Iterable
 
-from .contracts import AssetProvenance, SoundEvent
+from .contracts import AssetProvenance, SfxListeningReview, SoundEvent
 
 
 @dataclass(frozen=True)
@@ -25,6 +25,7 @@ class SfxAsset:
     material: str | None = None
     environment: str | None = None
     sha256: str | None = None
+    listening_review: SfxListeningReview | None = None
 
     def __post_init__(self) -> None:
         for field in ("asset_id", "path", "name", "category"):
@@ -40,6 +41,11 @@ class SfxAsset:
             raise ValueError("unverified rights cannot enter the selectable catalogue")
         if self.sha256 is not None and not re.fullmatch(r"[0-9a-f]{64}", self.sha256):
             raise ValueError("sha256 must be a lowercase hexadecimal digest")
+        if self.listening_review is not None:
+            if not isinstance(self.listening_review, SfxListeningReview):
+                raise ValueError("listening_review must be an SfxListeningReview")
+            if (self.listening_review.status == "approved") != self.listening_approved:
+                raise ValueError("listening_approved must match the detailed review status")
 
 
 @dataclass(frozen=True)
@@ -70,12 +76,27 @@ class SfxLibrary:
             raise ValueError(f"duplicate asset_id: {asset.asset_id}")
         self._assets[asset.asset_id] = asset
 
+    def record_review(self, asset_id: str, review: SfxListeningReview) -> SfxAsset:
+        """Persist a human review and synchronize the selection/readiness flag."""
+        if asset_id not in self._assets:
+            raise KeyError(f"unknown SFX asset: {asset_id}")
+        if not isinstance(review, SfxListeningReview):
+            raise TypeError("review must be an SfxListeningReview")
+        updated = replace(
+            self._assets[asset_id],
+            listening_approved=(review.status == "approved"),
+            listening_review=review,
+        )
+        self._assets[asset_id] = updated
+        return updated
+
     def find_matches(self, event: SoundEvent) -> tuple[SfxAsset, ...]:
         """Return eligible assets ranked by explicit semantic overlap, stably."""
         event_terms = _terms(event.description, event.category, event.material, event.environment)
         ranked: list[tuple[int, str, SfxAsset]] = []
         for asset in self._assets.values():
-            if not asset.rights_verified:
+            if (not asset.rights_verified
+                    or (asset.listening_review is not None and asset.listening_review.status == "rejected")):
                 continue
             asset_terms = _terms(asset.name, asset.category, *asset.tags, asset.material, asset.environment)
             overlap = len(event_terms & asset_terms)
@@ -183,5 +204,7 @@ def load_catalogue(path: Path) -> SfxLibrary:
         data = dict(row)
         data["tags"] = tuple(data.get("tags", ()))
         data["provenance"] = AssetProvenance(**data["provenance"])
+        if isinstance(data.get("listening_review"), dict):
+            data["listening_review"] = SfxListeningReview(**data["listening_review"])
         library.add(SfxAsset(**data))
     return library
