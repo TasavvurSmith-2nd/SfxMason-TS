@@ -47,6 +47,9 @@ class AssetProvenance:
     license_url: Optional[str] = None
     downloaded_on: Optional[str] = None
     content_sha256: Optional[str] = None
+    license_name: Optional[str] = None
+    license_version: Optional[str] = None
+    restrictions: Optional[str] = None
 
     def __post_init__(self) -> None:
         if self.acquisition_route not in ("user_provided", "approved_external"):
@@ -57,10 +60,18 @@ class AssetProvenance:
                 raise ValueError(f"{name} and rights/permission evidence are required")
         if self.content_sha256 is not None and not re.fullmatch(r"[0-9a-fA-F]{64}", self.content_sha256):
             raise ValueError("content_sha256 must be a 64-character hexadecimal SHA-256 digest")
-        for name in ("attribution", "source_url", "creator", "license_url", "downloaded_on"):
+        for name in ("attribution", "source_url", "creator", "license_url", "downloaded_on",
+                     "license_name", "license_version", "restrictions"):
             value = getattr(self, name)
             if value is not None and (not isinstance(value, str) or not value.strip()):
                 raise ValueError(f"{name} must be omitted or contain non-empty text")
+        if self.acquisition_route == "approved_external":
+            required = (
+                self.source_url, self.creator, self.license_name, self.license_version,
+                self.license_url, self.downloaded_on, self.attribution, self.restrictions,
+            )
+            if any(value is None for value in required):
+                raise ValueError("approved external assets require complete source, creator, licence, date, attribution and restrictions provenance")
 
 @dataclass(frozen=True)
 class SfxListeningReview:
