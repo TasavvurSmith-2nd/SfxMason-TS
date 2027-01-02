@@ -47,7 +47,7 @@ class ProceduralSfxAdapterTests(unittest.TestCase):
         adapter = ProceduralSfxAdapter()
         event = SoundEvent("thunder", "scene", "thunder", "weather", 0, True)
         with tempfile.TemporaryDirectory() as directory:
-            with self.assertRaisesRegex(ValueError, "unsupported SFX category"):
+            with self.assertRaisesRegex(ValueError, "engine does not support SFX category"):
                 adapter.generate_draft(SfxRequest(event), Path(directory) / "weather.wav")
 
 
