@@ -23,6 +23,7 @@ class SfxManifestTests(unittest.TestCase):
             self.assertEqual(payload["provenance"]["content_sha256"], draft.sha256)
             self.assertTrue(payload["provenance"]["asset_id"])
             self.assertTrue(payload["technical_qc"]["passed"])
+            self.assertGreater(payload["technical_qc"]["rms_dbfs"], -42.0)
             self.assertEqual(payload["provenance"]["acquisition_route"], "procedural")
             self.assertEqual(payload["listening_review"]["status"], "pending")
 
