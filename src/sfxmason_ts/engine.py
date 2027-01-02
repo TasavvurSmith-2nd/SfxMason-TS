@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Protocol, runtime_checkable
 
-from .contracts import AssetProvenance, SoundEvent
+from .contracts import AssetProvenance, SfxListeningReview, SoundEvent
 
 
 @dataclass(frozen=True)
@@ -44,12 +44,15 @@ class SfxArtifact:
     provenance: AssetProvenance
     duration_ms: int
     sample_rate_hz: int
+    review: SfxListeningReview
 
     def __post_init__(self) -> None:
         if not self.event_id or not self.engine_id or not self.path.name:
             raise ValueError("event_id, engine_id and artifact path are required")
         if self.duration_ms <= 0 or self.sample_rate_hz <= 0:
             raise ValueError("audio duration and sample rate must be positive")
+        if self.review.status != "approved":
+            raise ValueError("SFX artifact cannot be accepted before listening review approval")
 
 
 @runtime_checkable
