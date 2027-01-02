@@ -67,8 +67,9 @@ def process_pcm16_wav(
         isinstance(loop_duration_ms, bool) or not isinstance(loop_duration_ms, int) or loop_duration_ms <= 0
     ):
         raise ValueError("loop_duration_ms must be a positive integer")
-    if not math.isfinite(gain_db) or not -60.0 <= gain_db <= 12.0:
-        raise ValueError("gain_db must be finite and between -60 and +12 dB")
+    if (isinstance(gain_db, bool) or not isinstance(gain_db, (int, float))
+            or not math.isfinite(gain_db) or not -60.0 <= gain_db <= 12.0):
+        raise ValueError("gain_db must be a finite numeric value between -60 and +12 dB")
     if block_frames <= 0 or max_output_bytes <= 44:
         raise ValueError("processing limits must be positive")
     with wave.open(str(original), "rb") as reader:
