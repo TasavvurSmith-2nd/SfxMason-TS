@@ -81,7 +81,7 @@ Return selected SFX assets/stems with event IDs, scene IDs, timeline placement, 
 
 The procedural renderer, generation adapters, generation-only tests and preview utilities have been retired from `phase-1-foundation`. Director intake now yields approved SoundEvents directly, and provenance contracts accept user-provided or individually approved external library assets. The remaining cache and WAV-QC foundations are retained for adaptation.
 
-The initial in-memory catalogue, deterministic event matching, timeline placement, versioned provenance handoff, bounded ZIP audio staging, PCM WAV metadata registration and validated JSON catalogue persistence are implemented with unit-test coverage. Non-WAV decoding, derived-asset processing, complete QC/review enforcement and real supplied-asset verification remain pending. This repository is not production-ready.
+The initial in-memory catalogue, deterministic event matching, timeline placement, versioned provenance handoff, bounded ZIP audio staging, PCM WAV registration, local FFprobe metadata inspection for MP3/FLAC/OGG/M4A/AAC, and validated JSON catalogue persistence are implemented with unit-test coverage. Compressed-audio decoding/normalization, derived-asset processing, complete QC/review enforcement and real supplied-asset verification remain pending. Compressed formats require a locally installed FFmpeg/FFprobe executable; no cloud service or Python model dependency is used. This repository is not production-ready.
 
 ## Progress and release gates
 
