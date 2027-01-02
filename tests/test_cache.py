@@ -45,6 +45,34 @@ class LocalAssetCacheTests(unittest.TestCase):
             self.assertFalse(metadata[0].exists())
             self.assertFalse(cache.cleanup(asset))
 
+    def test_total_cache_size_limit_applies_across_multiple_assets(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            cache = LocalAssetCache(AssetCachePolicy(root, max_bytes=10, ttl_seconds=60))
+            first_path = root / "first.wav"
+            second_path = root / "second.wav"
+            first_path.write_bytes(b"123456")
+            second_path.write_bytes(b"12345")
+            first = cache.register(
+                "first", first_path,
+                AssetProvenance("first", "procedural", "renderer", "original"),
+                now_epoch=1000,
+            )
+            with self.assertRaisesRegex(ValueError, "total registered assets"):
+                cache.register(
+                    "second", second_path,
+                    AssetProvenance("second", "procedural", "renderer", "original"),
+                    now_epoch=1001,
+                )
+            self.assertTrue(first_path.exists())
+            cache.cleanup(first)
+            second = cache.register(
+                "second", second_path,
+                AssetProvenance("second", "procedural", "renderer", "original"),
+                now_epoch=1002,
+            )
+            self.assertEqual(second.size_bytes, 5)
+
     def test_rejects_outside_path_and_changed_asset_bytes(self):
         with tempfile.TemporaryDirectory() as tmp, tempfile.TemporaryDirectory() as outside:
             root = Path(tmp).resolve()
