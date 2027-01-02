@@ -1,6 +1,6 @@
 import unittest
 
-from src.sfxmason_ts.contracts import AssetProvenance, SoundEvent
+from src.sfxmason_ts.contracts import AssetProvenance, SoundEvent, SfxListeningReview
 from src.sfxmason_ts.library import SfxAsset, SfxLibrary
 from src.sfxmason_ts.handoff import build_manifest
 
@@ -14,7 +14,10 @@ class SfxHandoffTests(unittest.TestCase):
         library = SfxLibrary([asset])
         event = SoundEvent("e1", "scene-2", "footsteps leaves", "footsteps", 1000, True, 2000)
         placement = library.place(event, 5000)
-        manifest = build_manifest(library, [placement], "request-1", 5000)
+        review = SfxListeningReview("approved", "Listened and approved.",
+                                    True, True, False)
+        manifest = build_manifest(library, [placement], "request-1", 5000,
+                                  reviews={"a1": review})
         self.assertEqual(manifest["placements"][0]["placement"]["scene_id"], "scene-2")
         self.assertEqual(manifest["placements"][0]["asset"]["provenance"]["license_or_permission"],
                          "user permission")
@@ -150,6 +153,19 @@ class SfxHandoffTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "approved listening review"):
                 build_handoff_artifacts(library, [placement],
                     {"steps": pending}, root / "handoff")
+
+    def test_manifest_requires_detailed_review_evidence_even_when_flag_is_true(self):
+        asset = SfxAsset("a1", "library/steps.wav", "Footsteps leaves", "footsteps",
+                         ("leaves",), 3000,
+                         AssetProvenance("a1", "user_provided", "user upload", "user permission"),
+                         True, True)
+        library = SfxLibrary([asset])
+        event = SoundEvent("e1", "s1", "footsteps leaves", "footsteps", 1000, True, 2000)
+        placement = library.place(event, 5000)
+        manifest = build_manifest(library, [placement], "request-1", 5000)
+        self.assertFalse(manifest["production_ready"])
+        self.assertEqual(manifest["placements"][0]["asset"]["listening_review"]["status"], "pending")
+        self.assertEqual(manifest["review_required_asset_ids"], ["a1"])
 
 
 if __name__ == "__main__":
