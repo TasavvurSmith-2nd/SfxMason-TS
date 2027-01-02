@@ -12,6 +12,8 @@ import wave
 
 from .media_probe import SUPPORTED_COMPRESSED
 
+SUPPORTED_AUDIO = SUPPORTED_COMPRESSED | {'.wav'}
+
 
 @dataclass(frozen=True)
 class DecodedAudioInfo:
@@ -40,8 +42,8 @@ def decode_to_pcm16_wav(source: Path, destination: Path, *,
     """Decode one compressed source locally; preserve the original and never overwrite output."""
     original = Path(source).resolve(strict=True)
     target = Path(destination).resolve()
-    if not original.is_file() or original.suffix.casefold() not in SUPPORTED_COMPRESSED:
-        raise ValueError("source must be a supported compressed audio file")
+    if not original.is_file() or original.suffix.casefold() not in SUPPORTED_AUDIO:
+        raise ValueError("source must be a supported audio file")
     if target.exists():
         raise FileExistsError(target)
     if max_output_bytes <= 44 or timeout_seconds <= 0:
