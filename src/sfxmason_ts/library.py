@@ -153,3 +153,22 @@ def verify_asset_file(asset, library_root: Path) -> str:
     if asset.sha256 is not None and digest != asset.sha256:
         raise ValueError("source asset hash changed after catalogue registration")
     return digest
+
+
+def load_catalogue(path: Path) -> SfxLibrary:
+    """Load a validated version-1 JSON catalogue without touching source audio."""
+    payload = json.loads(Path(path).read_text(encoding="utf-8"))
+    if not isinstance(payload, dict) or payload.get("schema_version") != "1.0":
+        raise ValueError("unsupported or malformed SFX catalogue schema")
+    rows = payload.get("assets")
+    if not isinstance(rows, list):
+        raise ValueError("catalogue assets must be a list")
+    library = SfxLibrary()
+    for row in rows:
+        if not isinstance(row, dict) or not isinstance(row.get("provenance"), dict):
+            raise ValueError("malformed SFX catalogue asset")
+        data = dict(row)
+        data["tags"] = tuple(data.get("tags", ()))
+        data["provenance"] = AssetProvenance(**data["provenance"])
+        library.add(SfxAsset(**data))
+    return library
