@@ -24,7 +24,7 @@ class DirectorSfxIntakeTests(unittest.TestCase):
     def test_accepts_approved_hats_instruction(self):
         job = parse_director_instruction(packet())
         self.assertEqual(job.events[0].event_id, "axe-fall")
-        self.assertEqual(job.requests[0].event.start_ms, 1000)
+        self.assertEqual(job.events[0].start_ms, 1000)
 
     def test_rejects_unapproved_job(self):
         data = packet()
