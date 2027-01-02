@@ -20,6 +20,17 @@ class SfxApprovalTests(unittest.TestCase):
             self.assertEqual(artifact.provenance.content_sha256, draft.sha256)
             self.assertEqual(artifact.review.status, "approved")
 
+    def test_approval_rejects_audio_changed_after_qc(self):
+        event = SoundEvent("step-2", "scene-1", "footsteps", "foley", 0, True,
+                           duration_ms=500, variation_seed=10)
+        review = SfxListeningReview("approved", "Approved fixture.", True, True, False)
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "tampered.wav"
+            draft = ProceduralSfxRenderer().render_draft(event, path)
+            path.write_bytes(path.read_bytes() + b"tamper")
+            with self.assertRaisesRegex(ValueError, "bytes changed after technical QC"):
+                approve_procedural_sfx_draft(event, draft, review)
+
     def test_pending_review_cannot_approve_draft(self):
         event = SoundEvent("step-1", "scene-1", "footsteps", "foley", 0, True,
                            duration_ms=500, variation_seed=9)
