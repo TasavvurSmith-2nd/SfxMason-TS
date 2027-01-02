@@ -141,7 +141,7 @@ class SfxHandoffTests(unittest.TestCase):
             placement = library.place(SoundEvent("e", "s", "footsteps",
                                       "footsteps", 0, True, 500), 1000)
             pending = SfxListeningReview("pending")
-            with self.assertRaisesRegex(ValueError, "approved human listening review"):
+            with self.assertRaisesRegex(ValueError, "approved listening review"):
                 build_handoff_artifacts(library, [placement],
                     {"steps": pending}, root / "handoff")
 
