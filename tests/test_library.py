@@ -68,5 +68,23 @@ class SfxLibraryTests(unittest.TestCase):
                 verify_asset_file(item, root)
 
 
+    def test_catalogue_round_trip(self):
+        from src.sfxmason_ts.library import load_catalogue
+        with tempfile.TemporaryDirectory() as directory:
+            target = Path(directory) / "catalogue.json"
+            original = SfxLibrary([asset()])
+            write_catalogue(target, original)
+            loaded = load_catalogue(target)
+            self.assertEqual(loaded.assets, original.assets)
+
+    def test_catalogue_rejects_unknown_schema(self):
+        from src.sfxmason_ts.library import load_catalogue
+        with tempfile.TemporaryDirectory() as directory:
+            target = Path(directory) / "catalogue.json"
+            target.write_text('{"schema_version":"99","assets":[]}', encoding="utf-8")
+            with self.assertRaises(ValueError):
+                load_catalogue(target)
+
+
 if __name__ == "__main__":
     unittest.main()
