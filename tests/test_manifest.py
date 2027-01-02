@@ -20,6 +20,8 @@ class SfxManifestTests(unittest.TestCase):
             self.assertEqual(payload["event"]["event_id"], "rain-1")
             self.assertEqual(payload["event"]["start_ms"], 250)
             self.assertEqual(payload["output"]["sha256"], draft.sha256)
+            self.assertEqual(payload["provenance"]["content_sha256"], draft.sha256)
+            self.assertTrue(payload["provenance"]["asset_id"])
             self.assertTrue(payload["technical_qc"]["passed"])
             self.assertEqual(payload["provenance"]["acquisition_route"], "procedural")
             self.assertEqual(payload["listening_review"]["status"], "pending")
