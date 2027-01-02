@@ -37,6 +37,11 @@ def build_manifest(library: SfxLibrary, placements: Iterable[SfxPlacement],
         })
     return {"schema_version": SCHEMA_VERSION, "issued_by": ISSUER,
             "request_id": request_id, "timeline_duration_ms": timeline_duration_ms,
+            "production_ready": all(not row["placement"]["review_required"] for row in rows),
+            "review_required_asset_ids": sorted({
+                row["asset"]["asset_id"] for row in rows
+                if row["placement"]["review_required"]
+            }),
             "placements": rows}
 
 
