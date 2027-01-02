@@ -118,6 +118,21 @@ class ProceduralSfxRenderer:
                             + low_noise * 0.12 * heel
                             + high_noise * 0.16 * scrape
                         )
+                        # Surface-specific contact textures keep generic footstep
+                        # prompts from collapsing into the same noise/thump pattern.
+                        if "gravel" in description or "gravelly" in description:
+                            crunch = math.exp(-phase * 15.0) if phase < 0.32 else 0.0
+                            value += (high_noise * 0.72 + noise * 0.24) * crunch
+                        elif "wood" in description or "wooden" in description or "floor" in description:
+                            value += math.sin(2 * math.pi * 155.0 * t) * 0.20 * pulse
+                            value += low_noise * 0.10 * heel
+                        elif "grass" in description or "soil" in description or "dirt" in description:
+                            value = value * 0.62 + low_noise * 0.12 * pulse
+                        elif "snow" in description:
+                            value += (high_noise * 0.50 + noise * 0.12) * scrape
+                        elif "water" in description or "puddle" in description:
+                            splash = math.exp(-phase * 13.0) if phase < 0.28 else 0.0
+                            value += (high_noise * 0.85 + noise * 0.32) * splash
                     elif any(word in description for word in ("knock", "impact", "hit", "slam")):
                         decay = math.exp(-t * 10.0)
                         value = (mid_state * 0.65 + math.sin(2 * math.pi * 92.0 * t) * 0.38) * decay
