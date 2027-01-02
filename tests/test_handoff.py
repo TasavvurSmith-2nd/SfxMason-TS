@@ -44,6 +44,43 @@ class SfxHandoffTests(unittest.TestCase):
         self.assertEqual(manifest["review_required_asset_ids"], ["a1"])
 
 
+    def test_reviewed_event_handoff_creates_trimmed_pcm16_derivative(self):
+        import hashlib
+        import struct
+        import tempfile
+        import wave
+        from pathlib import Path
+        from src.sfxmason_ts.contracts import SfxListeningReview
+        from src.sfxmason_ts.handoff import build_handoff_artifacts
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source = root / "footsteps.wav"
+            with wave.open(str(source), "wb") as audio:
+                audio.setnchannels(1)
+                audio.setsampwidth(2)
+                audio.setframerate(24000)
+                audio.writeframes(struct.pack("<h", 1200) * 24000)
+            digest = hashlib.sha256(source.read_bytes()).hexdigest()
+            provenance = AssetProvenance("steps", "user_provided", "user upload", "permission")
+            asset = SfxAsset("steps", str(source), "Footsteps leaves", "footsteps",
+                             ("leaves",), 1000, provenance, True, True, sha256=digest)
+            library = SfxLibrary([asset])
+            event = SoundEvent("event-1", "scene-1", "footsteps leaves",
+                               "footsteps", 100, True, 400)
+            placement = library.place(event, 1000)
+            review = SfxListeningReview("approved", "Listened and approved.",
+                                        True, True, False)
+            artifacts = build_handoff_artifacts(library, [placement],
+                                                  {"steps": review}, root / "handoff")
+            self.assertEqual(len(artifacts), 1)
+            artifact = artifacts[0]
+            self.assertEqual(artifact.duration_ms, 400)
+            self.assertEqual(artifact.review.status, "approved")
+            self.assertEqual(artifact.provenance.content_sha256,
+                             hashlib.sha256(artifact.path.read_bytes()).hexdigest())
+            with wave.open(str(artifact.path), "rb") as audio:
+                self.assertEqual(audio.getnframes(), 9600)
+
 
 if __name__ == "__main__":
     unittest.main()
