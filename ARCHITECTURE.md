@@ -108,7 +108,7 @@ Original files remain immutable. Trimming, conversion, fades, gain changes or ot
 
 ## Current implementation note
 
-The first local ingestion adapter currently accepts uncompressed PCM WAV (mono/stereo, 8/16/24/32-bit) and records duration, sample rate, channels, size and SHA-256 without modifying the source. MP3/FLAC/OGG decoding and ZIP extraction are not yet implemented; uploaded archives must be safely inspected and extracted in a later ingestion layer before registration. Registration starts listening review as pending. Technical inspection does not replace event-relevance or human listening approval.
+The local ingestion foundation safely stages audio members from ZIP archives (WAV/MP3/FLAC/OGG/M4A/AAC), rejects path traversal, links, encrypted entries and oversized archives, and reports ignored non-audio files. Metadata inspection/registration currently accepts uncompressed PCM WAV (mono/stereo, 8/16/24/32-bit) and records duration, sample rate, channels, size and SHA-256 without modifying the source. MP3/FLAC/OGG/M4A/AAC decoding and metadata registration remain pending. Registration starts listening review as pending. Technical inspection does not replace event-relevance or human listening approval.
 
 ## Migration and acceptance gates
 
