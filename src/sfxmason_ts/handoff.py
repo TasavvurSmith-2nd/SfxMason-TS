@@ -112,7 +112,8 @@ def build_handoff_artifacts(
 
 
 def build_manifest(library: SfxLibrary, placements: Iterable[SfxPlacement],
-                   request_id: str, timeline_duration_ms: int) -> dict:
+                   request_id: str, timeline_duration_ms: int,
+                   reviews: Mapping[str, SfxListeningReview] | None = None) -> dict:
     if not request_id.strip() or timeline_duration_ms <= 0:
         raise ValueError("request_id and positive timeline duration are required")
     rows = []
@@ -123,6 +124,9 @@ def build_manifest(library: SfxLibrary, placements: Iterable[SfxPlacement],
         asset = by_id[placement.asset_id]
         if placement.start_ms < 0 or placement.duration_ms <= 0 or placement.start_ms + placement.duration_ms > timeline_duration_ms:
             raise ValueError("placement falls outside the authoritative timeline")
+        review = (reviews or {}).get(asset.asset_id)
+        if review is not None and not isinstance(review, SfxListeningReview):
+            raise ValueError("SFX review records must use SfxListeningReview")
         rows.append({
             "placement": asdict(placement),
             "asset": {
@@ -131,14 +135,22 @@ def build_manifest(library: SfxLibrary, placements: Iterable[SfxPlacement],
                 "sha256": asset.sha256, "provenance": asdict(asset.provenance),
                 "rights_verified": asset.rights_verified,
                 "listening_approved": asset.listening_approved,
+                "listening_review": asdict(review) if review is not None else {"status": "pending"},
             },
         })
+    ready = all(
+        row["placement"]["review_required"] is False
+        and row["asset"]["rights_verified"] is True
+        and row["asset"]["listening_review"]["status"] == "approved"
+        for row in rows
+    )
     return {"schema_version": SCHEMA_VERSION, "issued_by": ISSUER,
             "request_id": request_id, "timeline_duration_ms": timeline_duration_ms,
-            "production_ready": all(not row["placement"]["review_required"] for row in rows),
+            "production_ready": ready,
             "review_required_asset_ids": sorted({
                 row["asset"]["asset_id"] for row in rows
                 if row["placement"]["review_required"]
+                or row["asset"]["listening_review"]["status"] != "approved"
             }),
             "placements": rows}
 
