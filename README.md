@@ -21,7 +21,7 @@ SfxMason-TS independently generates sound effects, Foley and ambience for approv
 - Each repository owns its own asset acquisition mechanism. Do not store audio assets or model weights in StorageMason-TS; use temporary caching/cleanup and licensing/provenance checks.
 
 ## Generation architecture
-Approved SoundEvent → validation and timeline resolution → acoustic intent interpretation → sound recipe/layer planning → original generation/rendering → timing and layer composition → technical/perceptual QC → stems and manifest handoff.
+Approved SoundEvent → SfxRequest validation → ProceduralSfxEngineAdapter → original CPU procedural renderer → PCM16 WAV draft + technical QC → listening-review gate → approved artifact and manifest handoff.
 
 Core responsibilities: event contracts, acoustic intent, recipe/layer graph, original sound primitives or approved generation method, envelopes/material response, variation, ambience continuity, layer composition, QC and manifest export.
 
@@ -41,7 +41,7 @@ Preserve and study MOSS-SoundEffect v2.0 and all other candidates already listed
 Check event/timing correctness, continuity, variation, clipping, silence, corrupt files, sample-rate/channel assumptions and perceptual suitability. Preserve source/model versions and exact licenses/attribution for generated or acquired material. A successful render is not production approval.
 
 ## Verified repository status
-The phase-1-foundation branch contains Director-approved event/provenance contracts, an original standard-library CPU procedural renderer for deterministic Foley/ambience WAV drafts, and a PCM16 WAV technical-QC inspector (duration, sample rate, peak, clipping, silence, frame count and SHA-256). GitHub Actions verifies actual generated WAV frames and QC behaviour. The renderer is deliberately a draft acoustic sketch, not naturalistic production Foley; human listening review remains mandatory, and the final SfxArtifact contract now requires an explicit approved review. No production-grade naturalistic SFX generation engine is approved yet. Each successful Actions run also uploads a short WAV draft and versioned JSON manifest as a one-day review artifact; temporary runner files are not committed or stored in ResourceMason-TS.
+The phase-1-foundation branch contains Director-approved event/provenance contracts, an original standard-library CPU procedural renderer, PCM16 WAV technical QC, and a concrete `ProceduralSfxEngineAdapter` that validates `SfxRequest` values before producing a `SfxDraft`. The renderer supports deterministic foley and ambience drafts, including layered rain/water and wind textures; the latest rain/wind preview is a 5-second mono PCM16 WAV at 24 kHz with technical QC passing (RMS −7.80 dBFS, no clipped samples; Actions run #54). The adapter does not bypass the human review gate: only an explicit approved listening review can create a final `SfxArtifact`. This is still procedural draft audio, not naturalistic production Foley, and perceptual review remains pending. Each Actions run uploads a short WAV draft and versioned JSON manifest as a temporary one-day artifact; no audio assets or weights are stored in ResourceMason-TS or StorageMason-TS.
 
 ## Preserved candidate research list — reference only
 
