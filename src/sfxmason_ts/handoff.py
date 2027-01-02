@@ -1,16 +1,90 @@
-"""Versioned SFX selection manifest and SpeechMason handoff."""
+"""Versioned SFX selection manifest and verified PCM16 SpeechMason handoff."""
 from __future__ import annotations
 
-from dataclasses import asdict
+from dataclasses import asdict, dataclass, replace
 import json
 from pathlib import Path
-from typing import Iterable
+import re
+import wave
+from typing import Iterable, Mapping
 
-from .library import SfxLibrary, SfxPlacement
+from .contracts import AssetProvenance, SfxListeningReview
+from .decode import decode_to_pcm16_wav
+from .library import SfxLibrary, SfxPlacement, file_sha256
+from .processing import process_pcm16_wav
 
 
 SCHEMA_VERSION = "1.0"
 ISSUER = "SfxMason-TS"
+
+
+@dataclass(frozen=True)
+class SfxHandoffArtifact:
+    path: Path
+    event_id: str
+    scene_id: str
+    start_ms: int
+    duration_ms: int
+    engine_id: str
+    provenance: AssetProvenance
+    review: SfxListeningReview
+    source_asset_sha256: str
+
+
+def _pcm16_source(source: Path, output_dir: Path, stem: str) -> Path:
+    try:
+        with wave.open(str(source), "rb") as audio:
+            if (audio.getcomptype() == "NONE" and audio.getsampwidth() == 2
+                    and audio.getnchannels() in (1, 2) and audio.getnframes() > 0):
+                return source
+    except (wave.Error, EOFError):
+        pass
+    decoded = output_dir / f".{stem}.decoded.wav"
+    decode_to_pcm16_wav(source, decoded)
+    return decoded
+
+
+def build_handoff_artifacts(
+    library: SfxLibrary,
+    placements: Iterable[SfxPlacement],
+    reviews: Mapping[str, SfxListeningReview],
+    output_dir: Path,
+) -> tuple[SfxHandoffArtifact, ...]:
+    """Create event-length PCM16 derivatives; only explicitly reviewed assets hand off."""
+    destination = Path(output_dir).resolve()
+    destination.mkdir(parents=True, exist_ok=True)
+    by_id = {asset.asset_id: asset for asset in library.assets}
+    artifacts = []
+    for placement in placements:
+        asset = by_id.get(placement.asset_id)
+        if asset is None:
+            raise ValueError(f"placement references unknown asset: {placement.asset_id}")
+        review = reviews.get(asset.asset_id)
+        if not asset.rights_verified or not asset.listening_approved:
+            raise ValueError("SFX asset must have verified rights and approved listening review")
+        if not isinstance(review, SfxListeningReview) or review.status != "approved":
+            raise ValueError("SFX handoff requires a complete approved human listening review")
+        if (review.event_matches is not True or review.naturalness_acceptable is not True
+                or review.unwanted_artifacts is not False or not review.reviewer_note.strip()):
+            raise ValueError("SFX review checks are incomplete or negative")
+        source = Path(asset.path).resolve(strict=True)
+        source_hash = file_sha256(source)
+        if asset.sha256 is not None and source_hash != asset.sha256:
+            raise ValueError("SFX source hash changed after catalogue registration")
+        safe = re.sub(r"[^A-Za-z0-9._-]+", "_", placement.event_id).strip("._-") or "event"
+        decoded = _pcm16_source(source, destination, f"{safe}-{source_hash[:10]}")
+        with wave.open(str(decoded), "rb") as audio:
+            source_duration = round(audio.getnframes() * 1000 / audio.getframerate())
+        if placement.duration_ms > source_duration:
+            raise ValueError("SFX placement exceeds source duration; automatic looping is not permitted")
+        derived_path = destination / f"{safe}-{source_hash[:10]}-handoff.wav"
+        derived = process_pcm16_wav(decoded, derived_path, trim_end_ms=placement.duration_ms)
+        provenance = replace(asset.provenance, content_sha256=derived.output_sha256)
+        artifacts.append(SfxHandoffArtifact(
+            derived_path, placement.event_id, placement.scene_id, placement.start_ms,
+            placement.duration_ms, "SfxMason-TS-library-v1", provenance, review, source_hash
+        ))
+    return tuple(artifacts)
 
 
 def build_manifest(library: SfxLibrary, placements: Iterable[SfxPlacement],
