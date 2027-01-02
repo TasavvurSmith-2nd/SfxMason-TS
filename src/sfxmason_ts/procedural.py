@@ -52,7 +52,8 @@ class ProceduralSfxRenderer:
             hashlib.sha256(event.event_id.encode()).hexdigest()[:8], 16
         )
         rng = random.Random(seed)
-        description = event.description.lower()
+        # Include approved material and environment hints in acoustic path selection.
+        description = " ".join(value.lower() for value in (event.description, event.material or "", event.environment or "") if value)
         intensity = max(0.0, min(1.0, float(event.intensity)))
         low_state = 0.0
         mid_state = 0.0
