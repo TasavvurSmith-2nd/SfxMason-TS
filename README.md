@@ -66,4 +66,4 @@ Check event/timing correctness, continuity, variation, clipping, silence, corrup
 This list is preserved for research only. No listed project, code, package, API or model is an approved dependency. The shared Earshot reference must not be independently vendored or declared as a VideoMason dependency.
 
 
-Latest verified CPU workflow run #53286552798 passed all 47 tests, generated and uploaded a five-second WAV draft plus manifest, and removed the temporary local audio asset after upload. Surface-specific footsteps remain draft textures pending listening review.
+Latest verified CPU workflow run #53295548791 (run #104) passed all 52 tests, generated and uploaded a five-second WAV draft plus manifest, and removed the temporary local audio asset after upload. Environment metadata now produces distinct rain and wind ambience drafts; perceptual approval remains pending.
