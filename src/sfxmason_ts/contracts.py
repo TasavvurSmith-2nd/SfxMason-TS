@@ -51,6 +51,7 @@ class AssetProvenance:
     license_name: Optional[str] = None
     license_version: Optional[str] = None
     restrictions: Optional[str] = None
+    non_commercial_exception_approved: bool = False
 
     def __post_init__(self) -> None:
         if self.acquisition_route not in ("user_provided", "approved_external"):
@@ -66,6 +67,8 @@ class AssetProvenance:
             value = getattr(self, name)
             if value is not None and (not isinstance(value, str) or not value.strip()):
                 raise ValueError(f"{name} must be omitted or contain non-empty text")
+        if not isinstance(self.non_commercial_exception_approved, bool):
+            raise ValueError("non_commercial_exception_approved must be a boolean")
         if self.acquisition_route == "approved_external":
             required = (
                 self.source_url, self.creator, self.license_name, self.license_version,
@@ -81,6 +84,14 @@ class AssetProvenance:
                 date.fromisoformat(self.downloaded_on)
             except ValueError as exc:
                 raise ValueError("downloaded_on must be an ISO date (YYYY-MM-DD)") from exc
+            terms = f"{self.license_name} {self.restrictions}".casefold()
+            non_commercial = (
+                "non-commercial" in terms or "non commercial" in terms
+                or "noncommercial" in terms
+                or bool(re.search(r"\\bnc\\b", self.license_name, flags=re.IGNORECASE))
+            )
+            if non_commercial and not self.non_commercial_exception_approved:
+                raise ValueError("non-commercial-only licences require explicit exception approval")
 
 @dataclass(frozen=True)
 class SfxListeningReview:
