@@ -2,7 +2,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from src.sfxmason_ts.contracts import AssetProvenance, SoundEvent
+from src.sfxmason_ts.contracts import AssetProvenance, SfxListeningReview, SoundEvent
 from src.sfxmason_ts.library import SfxAsset, SfxLibrary, file_sha256, write_catalogue
 
 
@@ -92,6 +92,31 @@ class SfxLibraryTests(unittest.TestCase):
         duplicates = duplicate_asset_hashes(library)
         self.assertEqual(duplicates, {"a" * 64: ("copy-a", "copy-b")})
         self.assertEqual(tuple(item.asset_id for item in library.assets), before)
+
+    def test_record_review_persists_human_evidence_and_updates_selectability(self):
+        from src.sfxmason_ts.library import load_catalogue
+        with tempfile.TemporaryDirectory() as directory:
+            target = Path(directory) / "catalogue.json"
+            library = SfxLibrary([asset(approved=False)])
+            review = SfxListeningReview("approved", "Human listened and approved.",
+                                        True, True, False)
+            updated = library.record_review("steps-leaves", review)
+            self.assertTrue(updated.listening_approved)
+            self.assertEqual(updated.listening_review, review)
+            write_catalogue(target, library)
+            loaded = load_catalogue(target)
+            self.assertEqual(loaded.assets[0].listening_review, review)
+            self.assertTrue(loaded.assets[0].listening_approved)
+
+    def test_rejected_review_removes_asset_from_matching(self):
+        library = SfxLibrary([asset()])
+        library.record_review("steps-leaves", SfxListeningReview(
+            "rejected", "Unwanted noise.", False, False, True
+        ))
+        event = SoundEvent("e1", "s1", "footsteps leaves", "footsteps", 0, True)
+        self.assertEqual(library.find_matches(event), ())
+        with self.assertRaises(LookupError):
+            library.place(event, 5000)
 
 
 if __name__ == "__main__":
