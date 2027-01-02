@@ -1,0 +1,29 @@
+"""Human-review approval gate for procedural SFX drafts."""
+from __future__ import annotations
+
+from .contracts import AssetProvenance, SfxListeningReview, SoundEvent
+from .engine import SfxArtifact
+from .procedural import SfxDraft
+
+
+def approve_procedural_sfx_draft(
+    event: SoundEvent, draft: SfxDraft, review: SfxListeningReview
+) -> SfxArtifact:
+    """Convert a technical draft into a handoff artifact only after human approval."""
+    if draft.event_id != event.event_id:
+        raise ValueError("draft event_id does not match approved SoundEvent")
+    if not draft.qc.passed or draft.sha256 != draft.qc.sha256:
+        raise ValueError("SFX draft failed technical QC or hash verification")
+    if review.status != "approved":
+        raise ValueError("human listening review must be approved before SFX handoff")
+    provenance = AssetProvenance(
+        asset_id=f"sfx-{event.event_id}-{draft.sha256[:12]}",
+        acquisition_route="procedural",
+        source=draft.engine_id,
+        license_or_permission="original procedural synthesis; no third-party sample or model assets used",
+        content_sha256=draft.sha256,
+    )
+    return SfxArtifact(
+        draft.path, event.event_id, draft.engine_id, provenance,
+        draft.duration_ms, draft.sample_rate_hz, review,
+    )
