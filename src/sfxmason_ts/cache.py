@@ -33,6 +33,28 @@ class LocalAssetCache:
                 digest.update(block)
         return digest.hexdigest()
 
+    def _registered_bytes(self) -> int:
+        total = 0
+        seen_paths: set[Path] = set()
+        for metadata in sorted(self.metadata_root.glob("*.json")):
+            try:
+                payload = json.loads(metadata.read_text(encoding="utf-8"))
+                relative = Path(payload["relative_path"])
+                target = (self.root / relative).resolve()
+                target.relative_to(self.root)
+                expected_size = int(payload["size_bytes"])
+            except (OSError, ValueError, KeyError, TypeError, json.JSONDecodeError) as exc:
+                raise ValueError("cache metadata is invalid; refusing new registration") from exc
+            if target in seen_paths:
+                raise ValueError("one audio file cannot be registered more than once")
+            seen_paths.add(target)
+            if target.is_file():
+                actual_size = target.stat().st_size
+                if actual_size != expected_size:
+                    raise ValueError("cached asset size changed after registration")
+                total += actual_size
+        return total
+
     def register(
         self,
         asset_id: str,
@@ -49,9 +71,18 @@ class LocalAssetCache:
             raise ValueError("asset path must remain inside this repository's cache root") from exc
         if not target.is_file():
             raise FileNotFoundError(target)
+        # Expire stale entries before enforcing the aggregate repository-cache cap.
+        self.cleanup_expired(now_epoch)
         size = target.stat().st_size
         if size <= 0 or size > self.policy.max_bytes:
             raise ValueError("asset is empty or exceeds the configured cache size limit")
+        if target in {
+            (self.root / Path(json.loads(item.read_text(encoding="utf-8"))["relative_path"])).resolve()
+            for item in self.metadata_root.glob("*.json")
+        }:
+            raise FileExistsError("audio file is already registered in this cache")
+        if self._registered_bytes() + size > self.policy.max_bytes:
+            raise ValueError("total registered assets would exceed the configured cache size limit")
         digest = self._sha256(target)
         if provenance.content_sha256 and provenance.content_sha256.lower() != digest:
             raise ValueError("asset bytes do not match supplied provenance SHA-256")
