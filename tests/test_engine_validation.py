@@ -44,7 +44,7 @@ class SfxEngineValidationTests(unittest.TestCase):
 
     def test_valid_artifact_passes(self):
         artifact = SfxArtifact(Path("footsteps.wav"), "event-1", "sfx-demo",
-                               self.provenance, 1550, 48000)
+                               self.provenance, 1550, 48000, self.review)
         validate_sfx_artifact(self.request, artifact, self.capabilities)
 
 
