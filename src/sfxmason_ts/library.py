@@ -113,17 +113,13 @@ class SfxLibrary:
             if (not asset.rights_verified
                     or (asset.listening_review is not None and asset.listening_review.status == "rejected")):
                 continue
-            asset_terms = _terms(asset.name, asset.category, *asset.tags, asset.material, asset.environment)
-            overlap = len(event_terms & asset_terms)
-            category_match = int(_norm(event.category) == _norm(asset.category))
-            material_match = int(bool(event.material and asset.material and _norm(event.material) == _norm(asset.material)))
-            environment_match = int(bool(event.environment and asset.environment and _norm(event.environment) == _norm(asset.environment)))
-            score = category_match * 5 + material_match * 3 + environment_match * 2 + overlap
+            score = _sfx_match_score(event, asset)
             if score:
                 ranked.append((-score, asset.asset_id, asset))
         return tuple(item[2] for item in sorted(ranked))
 
-    def place(self, event: SoundEvent, timeline_duration_ms: int, *, asset_id: str | None = None) -> SfxPlacement:
+    def place(self, event: SoundEvent, timeline_duration_ms: int, *, asset_id: str | None = None,
+              previous_asset_ids: Sequence[str] = ()) -> SfxPlacement:
         if timeline_duration_ms <= 0 or event.start_ms >= timeline_duration_ms:
             raise ValueError("event must start inside a positive timeline")
         matches = self.find_matches(event)
@@ -131,7 +127,18 @@ class SfxLibrary:
             matches = tuple(item for item in matches if item.asset_id == asset_id)
         if not matches:
             raise LookupError(f"no eligible library asset matches event {event.event_id}")
-        asset = matches[0]
+        if asset_id is not None:
+            asset = matches[0]
+        else:
+            previous = set(previous_asset_ids)
+            fresh = tuple(item for item in matches if item.asset_id not in previous)
+            if fresh:
+                matches = fresh
+            best_score = _sfx_match_score(event, matches[0])
+            top = tuple(item for item in matches if _sfx_match_score(event, item) == best_score)
+            seed = f"{event.scene_id}:{event.event_id}:{event.start_ms}".encode("utf-8")
+            index = int.from_bytes(hashlib.sha256(seed).digest()[:8], "big") % len(top)
+            asset = top[index]
         duration = event.duration_ms or asset.duration_ms
         if duration > asset.duration_ms:
             duration = asset.duration_ms
@@ -142,6 +149,16 @@ class SfxLibrary:
         return SfxPlacement(event.event_id, event.scene_id, asset.asset_id,
                             event.start_ms, duration, asset.sha256,
                             not asset.listening_approved)
+
+
+def _sfx_match_score(event: SoundEvent, asset: SfxAsset) -> int:
+    event_terms = _terms(event.description, event.category, event.material, event.environment)
+    asset_terms = _terms(asset.name, asset.category, *asset.tags, asset.material, asset.environment)
+    overlap = len(event_terms & asset_terms)
+    category_match = int(_norm(event.category) == _norm(asset.category))
+    material_match = int(bool(event.material and asset.material and _norm(event.material) == _norm(asset.material)))
+    environment_match = int(bool(event.environment and asset.environment and _norm(event.environment) == _norm(asset.environment)))
+    return category_match * 5 + material_match * 3 + environment_match * 2 + overlap
 
 
 def file_sha256(path: Path) -> str:
