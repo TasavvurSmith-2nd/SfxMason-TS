@@ -25,7 +25,7 @@ class SfxLibraryPipelineTests(unittest.TestCase):
                 audio.writeframes(struct.pack("<h", 1200) * 24000)
             original_bytes = original.read_bytes()
             archive = root / "sfx.zip"
-            with zipfile.ZipFile(archive, "w", compression=zipfile.ZIP_DEFLATED) as bundle:
+            with zipfile.ZipFile(archive, "w", compression=zipfile.ZIP_STORED) as bundle:
                 bundle.write(original, "effects/footsteps.wav")
                 bundle.writestr("notes.txt", "user notes")
             staged_root = root / "staged"
