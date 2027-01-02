@@ -77,6 +77,27 @@ class ProceduralSfxTests(unittest.TestCase):
             self.assertTrue(rain_draft.qc.passed)
             self.assertTrue(wind_draft.qc.passed)
 
+
+    def test_perspective_metadata_changes_distance_balance(self):
+        close = SoundEvent(
+            "perspective", "scene", "wooden impact", "foley", 0,
+            True, duration_ms=700, intensity=0.65, variation_seed=12,
+            material="wood", perspective="close foreground",
+        )
+        distant = SoundEvent(
+            "perspective", "scene", "wooden impact", "foley", 0,
+            True, duration_ms=700, intensity=0.65, variation_seed=12,
+            material="wood", perspective="distant background",
+        )
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            renderer = ProceduralSfxRenderer()
+            near_draft = renderer.render_draft(close, root / "close.wav")
+            far_draft = renderer.render_draft(distant, root / "distant.wav")
+            self.assertNotEqual(near_draft.sha256, far_draft.sha256)
+            self.assertTrue(near_draft.qc.passed)
+            self.assertTrue(far_draft.qc.passed)
+
     def test_duration_and_format_limits_are_explicit(self):
         renderer = ProceduralSfxRenderer()
         with tempfile.TemporaryDirectory() as directory:
