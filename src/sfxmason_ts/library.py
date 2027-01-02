@@ -1,0 +1,139 @@
+"""Curated SFX catalogue and deterministic Director-event matching."""
+from __future__ import annotations
+
+from dataclasses import asdict, dataclass
+import hashlib
+import json
+from pathlib import Path
+import re
+from typing import Iterable
+
+from .contracts import AssetProvenance, SoundEvent
+
+
+@dataclass(frozen=True)
+class SfxAsset:
+    asset_id: str
+    path: str
+    name: str
+    category: str
+    tags: tuple[str, ...]
+    duration_ms: int
+    provenance: AssetProvenance
+    rights_verified: bool
+    listening_approved: bool = False
+    material: str | None = None
+    environment: str | None = None
+    sha256: str | None = None
+
+    def __post_init__(self) -> None:
+        for field in ("asset_id", "path", "name", "category"):
+            if not isinstance(getattr(self, field), str) or not getattr(self, field).strip():
+                raise ValueError(f"{field} is required")
+        if self.duration_ms <= 0:
+            raise ValueError("duration_ms must be positive")
+        if not isinstance(self.tags, tuple) or any(not isinstance(x, str) or not x.strip() for x in self.tags):
+            raise ValueError("tags must be a tuple of non-empty strings")
+        if self.provenance.asset_id != self.asset_id:
+            raise ValueError("asset and provenance IDs must match")
+        if self.rights_verified is not True:
+            raise ValueError("unverified rights cannot enter the selectable catalogue")
+        if self.sha256 is not None and not re.fullmatch(r"[0-9a-f]{64}", self.sha256):
+            raise ValueError("sha256 must be a lowercase hexadecimal digest")
+
+
+@dataclass(frozen=True)
+class SfxPlacement:
+    event_id: str
+    scene_id: str
+    asset_id: str
+    start_ms: int
+    duration_ms: int
+    source_sha256: str | None
+    review_required: bool
+
+
+class SfxLibrary:
+    """In-memory catalogue; persistence/export is handled by the manifest layer."""
+
+    def __init__(self, assets: Iterable[SfxAsset] = ()) -> None:
+        self._assets: dict[str, SfxAsset] = {}
+        for asset in assets:
+            self.add(asset)
+
+    @property
+    def assets(self) -> tuple[SfxAsset, ...]:
+        return tuple(self._assets[key] for key in sorted(self._assets))
+
+    def add(self, asset: SfxAsset) -> None:
+        if asset.asset_id in self._assets:
+            raise ValueError(f"duplicate asset_id: {asset.asset_id}")
+        self._assets[asset.asset_id] = asset
+
+    def find_matches(self, event: SoundEvent) -> tuple[SfxAsset, ...]:
+        """Return eligible assets ranked by explicit semantic overlap, stably."""
+        event_terms = _terms(event.description, event.category, event.material, event.environment)
+        ranked: list[tuple[int, str, SfxAsset]] = []
+        for asset in self._assets.values():
+            if not asset.rights_verified:
+                continue
+            asset_terms = _terms(asset.name, asset.category, *asset.tags, asset.material, asset.environment)
+            overlap = len(event_terms & asset_terms)
+            category_match = int(_norm(event.category) == _norm(asset.category))
+            material_match = int(bool(event.material and asset.material and _norm(event.material) == _norm(asset.material)))
+            environment_match = int(bool(event.environment and asset.environment and _norm(event.environment) == _norm(asset.environment)))
+            score = category_match * 5 + material_match * 3 + environment_match * 2 + overlap
+            if score:
+                ranked.append((-score, asset.asset_id, asset))
+        return tuple(item[2] for item in sorted(ranked))
+
+    def place(self, event: SoundEvent, timeline_duration_ms: int, *, asset_id: str | None = None) -> SfxPlacement:
+        if timeline_duration_ms <= 0 or event.start_ms >= timeline_duration_ms:
+            raise ValueError("event must start inside a positive timeline")
+        matches = self.find_matches(event)
+        if asset_id is not None:
+            matches = tuple(item for item in matches if item.asset_id == asset_id)
+        if not matches:
+            raise LookupError(f"no eligible library asset matches event {event.event_id}")
+        asset = matches[0]
+        duration = event.duration_ms or asset.duration_ms
+        if duration > asset.duration_ms:
+            duration = asset.duration_ms
+        if event.start_ms + duration > timeline_duration_ms:
+            duration = timeline_duration_ms - event.start_ms
+        if duration <= 0:
+            raise ValueError("resolved placement has no timeline duration")
+        return SfxPlacement(event.event_id, event.scene_id, asset.asset_id,
+                            event.start_ms, duration, asset.sha256,
+                            not asset.listening_approved)
+
+
+def file_sha256(path: Path) -> str:
+    digest = hashlib.sha256()
+    with Path(path).open("rb") as stream:
+        for block in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(block)
+    return digest.hexdigest()
+
+
+def write_catalogue(path: Path, library: SfxLibrary) -> None:
+    """Write a deterministic JSON index; source audio is never copied or modified."""
+    rows = []
+    for asset in library.assets:
+        row = asdict(asset)
+        rows.append(row)
+    Path(path).write_text(json.dumps({"schema_version": "1.0", "assets": rows},
+                                     ensure_ascii=False, indent=2, sort_keys=True) + "\n",
+                          encoding="utf-8")
+
+
+def _norm(value: str) -> str:
+    return " ".join(value.casefold().replace("_", " ").replace("-", " ").split())
+
+
+def _terms(*values: str | None) -> set[str]:
+    result: set[str] = set()
+    for value in values:
+        if value:
+            result.update(re.findall(r"[a-z0-9]+", value.casefold()))
+    return result
