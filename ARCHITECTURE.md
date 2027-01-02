@@ -1,149 +1,119 @@
-# SfxMason-TS — Locked Original Architecture
+# SfxMason-TS — Library-First Architecture
 
-## Status and governing rules
+## Architecture status
 
-This document is synchronized with the locked scope in README. Candidate repositories and tools listed there are **REFERENCE ONLY**. Their code, models, weights, packages, APIs, adapters, and assets must not be integrated, depended on, forked, vendored, copied, or shipped.
+The approved Phase 1 direction is a curated, reusable sound-effects library plus event-aware selection and timeline assembly. Procedural SFX generation is superseded and is not part of the target architecture. This document supersedes older generation-oriented descriptions in this file.
 
-1. Study candidate methods only as inspiration for original design.
-2. Do not integrate any candidate or candidate-derived implementation.
-3. All audio rendering and inference must execute locally on CPU, including on GitHub Actions runners; no GPU requirement or hosted inference/API. Keep it lightweight, reproducible, Android-phone compatible and GitHub Actions-friendly.
-4. Raise material blockers and decisions to the user; do not silently change locked requirements.
-5. Report evidence-based progress per repository and overall. Percentages represent verified milestones, not time estimates.
+Implementation migration has not yet been completed. Existing procedural code and tests remain in the repository temporarily as legacy material until replacement contracts and tests are in place. Do not interpret their presence or passing results as proof that the library-first design is implemented.
 
-The current phase-1-foundation implementation includes an original standard-library CPU procedural draft renderer, a PCM16 WAV technical-QC inspector, and a concrete ProceduralSfxEngineAdapter that validates SfxRequest values before producing SfxDraft output. GitHub Actions verifies generated WAVs and technical checks; this does not establish naturalistic production Foley or human listening approval.
+## Governing boundaries
 
-## Purpose and ownership
+- HATS / Director owns story and scene decisions, approved SoundEvents and the authoritative timeline.
+- SfxMason owns SFX asset ingestion, catalogue, licence/provenance records, event-to-asset matching, timing and SFX handoff.
+- SpeechMason owns final audio mixing, dialogue-aware ducking and master export.
+- BgmMason owns instrumental music.
+- SfxMason must not invent events or add effects merely because a visual model predicts them.
+- No procedural sound generation, AI sound generation or hosted sound-generation service in the approved Phase 1 target.
+- Keep runtime lightweight, deterministic where appropriate, CPU/local, Android-practical and GitHub Actions-friendly.
+- Do not store audio assets or model weights in StorageMason-TS.
 
-SfxMason independently generates sound effects, Foley, and ambience for **Director-approved events**. It exports event-aligned stems and provenance/QC manifests for SpeechMason.
+## Approved asset sources
 
-- HyperAutomation-TS / Director owns story and scene decisions, sound-event approval, and the authoritative timeline.
-- SfxMason owns SFX/Foley/ambience design, generation/acquisition, event-specific QC, stems, and provenance.
-- SpeechMason owns final mix, dialogue-aware ducking, and master export.
-- BgmMason owns instrumental background music.
-- Video/action analysis may provide evidence, but it cannot independently authorize a sound event.
+1. User-provided SFX files: preferred primary collection.
+2. Mixkit: approved candidate source, subject to the applicable asset licence.
+3. Freesound: approved candidate source; prefer individually verified CC0 assets where suitable.
 
-SfxMason must never invent story events or add sounds merely because a visual model predicts them.
+Pixabay is explicitly excluded. Do not add Pixabay URLs, dependencies or acquisition paths.
 
-## Original event-to-sound pipeline
+A platform is not a blanket licence. Verify each individual asset's exact licence and permitted use. Preserve creator, original URL, licence name/version and URL, download date, attribution/notice requirements and any use restrictions. Reject unclear, incompatible or non-commercial-only terms unless the user explicitly approves a documented exception. Do not call royalty-free copyright-free.
+
+## Target pipeline
 
 ```text
 Director-approved SoundEvent + authoritative timeline
         |
         v
-Approval / Event Contract Validator
+Event / approval contract validation
         |
         v
-Acoustic Intent Compiler
-  |-- event family / material / environment
-  |-- attack / body / tail
-  |-- intensity / distance / perspective
-  |-- layering and variation intent
+Curated catalogue query and suitability ranking
         |
         v
-Generation / Acquisition Planner
-  |-- original AI generation route where approved
-  |-- original procedural route where appropriate
-  |-- approved external-source acquisition where appropriate
+Selected licensed source asset(s)
         |
         v
-Asset / Recipe Validation + Rights Gate
+Timeline placement + optional non-destructive processing
         |
         v
-Layer Composer + Sample-Accurate Timeline Placement
+Technical QC + event relevance + listening review
         |
         v
-Technical QC + Event-Relevance Review
+Versioned provenance manifest + SFX stem handoff
         |
         v
-Stem Export + Provenance Manifest
-        |
-        v
-SpeechMason handoff
+SpeechMason final mix
 ```
 
-## Original module boundaries
+## Target module responsibilities
 
-| Module | Responsibility | Initial design |
-|---|---|---|
-| `event_contract` | Validate event ID, scene, approval, timebase, duration, and constraints. | Versioned JSON-compatible contracts. |
-| `timeline_resolver` | Convert approved event timing to sample positions and tolerance windows. | Integer sample arithmetic. |
-| `acoustic_intent` | Translate the approved description into explicit acoustic intent. | Project-owned rules; unknown mappings require review. |
-| `layer_plan` | Describe component layers, roles, timing, and relative intensity. | Inspectable declarative graph. |
-| `generation_router` | Choose an approved original generation/acquisition route based on event requirements. | Pluggable internal boundary; no candidate adapter. |
-| `procedural_renderer` | Render effects suited to transparent procedural synthesis. | Independently written, seeded CPU primitives. |
-| `asset_acquisition` | Generate or obtain approved sound assets for events that need richer source material. | Repo-owned acquisition mechanism with source/license validation. |
-| `variation_engine` | Vary repeated footsteps, impacts, and movement while preserving event identity. | Deterministic per-event seeds and bounded parameter ranges. |
-| `layer_composer` | Combine layers and preserve headroom. | Bounded-memory block processing. |
-| `ambience_continuity` | Maintain approved ambience across scene intervals. | Explicit bed IDs and timeline overlap rules. |
-| `sfx_qc` | Check format, clipping, silence, duration, timing, and event evidence. | Deterministic checks plus human listening state. |
-| `manifest_export` | Export stems and event/source/recipe/QC metadata. | Versioned JSON and documented WAV format. |
+| Module | Responsibility |
+|---|---|
+| Event contract | Validate approved event ID, scene, category, start, duration, constraints and approval evidence. |
+| Asset ingestion | Inspect supplied/downloaded files, validate decodability and register only eligible assets. |
+| Licence gate | Require per-asset licence/provenance evidence before catalogue admission. |
+| Catalogue/index | Store stable asset IDs, tags, surface/material/environment, format metadata, hash and review state. |
+| Asset selector | Match approved event intent to existing assets; return no-match/review-needed rather than inventing a sound. |
+| Timeline resolver | Place selected asset(s) against the authoritative timeline using sample-accurate integer arithmetic. |
+| Variation/combination | Reuse assets through approved offsets, trims, gain, fades, layering and alternative takes; preserve source identity and avoid repetitive sequencing where alternatives exist. |
+| Audio processor | Create derived copies only; preserve original source assets unchanged and traceable. |
+| SFX QC | Check integrity, duration, sample rate, channels, clipping, silence, noise/artifacts and event suitability. |
+| Manifest/handoff | Export event/scene/timing, selected asset IDs, processing, hashes, provenance, licence and QC/review status. |
 
-## Event and output contracts
+## Initial catalogue coverage
 
-A Director-approved event includes:
-- stable event and scene IDs;
-- approval evidence and event category;
-- description and optional material/environment hints;
-- authoritative start time, optional duration, and allowed timing tolerance;
-- intensity, distance, perspective, and layering intent where specified;
-- references to the approved scene/timeline.
+A curated starting library of approximately 20–50 strong recordings is sufficient; no target of hundreds of files.
 
-A rendered event result adds:
-- exact source route (original generation, procedural rendering, or approved external acquisition);
-- layer list and recipe/configuration version;
-- deterministic seed where applicable;
-- source/asset identifiers and rights/provenance evidence;
-- output hash, measured duration, sample properties, and timeline placement;
-- technical QC, event-relevance review, listening-review state, and warnings.
+- Footsteps: dry leaves, water, wooden floor, snow.
+- Knocking: wooden door, glass door.
+- Water drops: into water/tub, onto metal.
+- Nature: rain, breeze, thunder/flash-related sound where a suitable asset exists.
+- Crowd: cheering.
+- Water movement: bottle pouring/emptying.
+- Suspense: deep impact / boom.
 
-Event identity and scene/timeline references must survive all stages. Unsupported event families are returned for review instead of silently approximated.
+Coverage is a guide, not an instruction to source low-quality or unlicensed files.
 
-## Generation quality and asset acquisition
+## Asset record
 
-Use the right generation route for the requested sound. Procedural oscillators, noise, envelopes, and resonators are useful for suitable designed effects, but **simple tones/noise must not be represented as naturalistic production Foley**. Footsteps, cloth movement, object handling, environmental textures, and complex impacts may require richer independently generated or approved source assets.
+Every admitted asset should have a stable ID and, where available:
 
-SfxMason owns its asset acquisition mechanism. It may generate assets through its supported, independently implemented AI route(s) and/or download required assets from approved external sources. Each acquired/generated asset must have a recorded source, creator/provider where applicable, license/permission, attribution requirements, intended-use limits, and integrity hash. Do not rely on unreviewed public downloads or candidate APIs.
+- Descriptive name, category, tags, material/surface, environment and intended use.
+- Original filename, format, sample rate, channel count and duration.
+- Source platform, original asset URL, creator/uploader and acquisition date.
+- Exact licence name/version and URL, attribution/notice requirements and use restrictions.
+- SHA-256 hash, catalogue/schema version and technical QC result.
+- Listening-review status and suitability notes.
 
-Do not store audio assets or model weights in StorageMason-TS. Use temporary, size-bounded caches; clean temporary files after packaging and on failed runs. Keep only code, contracts, compact metadata, and test fixtures appropriate for the repository.
+Original files remain immutable. Trimming, conversion, fades, gain changes or other edits create a separately identified derived asset linked to the original by ID and hash.
 
-## Audio format and resource policy
+## Processing and resource policy
 
-- Use the shared handoff baseline of 24 kHz mono PCM16 WAV unless a verified event or downstream requirement justifies a documented alternative.
-- Preserve sample-accurate event placement using integer arithmetic.
-- Render and compose in bounded blocks; avoid unbounded full-scene arrays.
-- Use deterministic seeds where a generation route supports reproducibility.
-- Keep CI CPU-only and do not download model weights or large audio packs in ordinary tests.
-- Distinguish deterministic technical QC from semantic relevance and perceptual quality.
+- The shared audio handoff baseline remains 24 kHz mono PCM16 WAV unless a verified downstream requirement requires a documented alternative.
+- Preserve source audio and provenance; do not destructively edit originals.
+- Use bounded temporary caching, verify hashes before use and clean temporary copies safely.
+- Do not place audio assets or model weights in StorageMason-TS.
+- Do not bundle or redistribute raw third-party packs as standalone stock libraries.
+- Ordinary CI must not bulk-download external audio. Use small synthetic test fixtures or user-approved test assets with clear rights.
+- External acquisition is an explicit ingestion operation, not a hidden network dependency during normal rendering.
 
-## Build order
+## Migration and acceptance gates
 
-1. Lock the SoundEvent, approval, timebase, and output-manifest contracts.
-2. Implement approval validation and sample-accurate timeline placement.
-3. Implement acoustic-intent and layer-plan contracts.
-4. Build original procedural primitives only for suitable effect families.
-5. Design and validate the repo-owned AI-generation / approved-source acquisition path for richer effects.
-6. Add controlled variation, ambience continuity, bounded-memory composition, and export.
-7. Add technical QC, rights/provenance checks, and SpeechMason handoff.
-8. Conduct human listening review for naturalness and event relevance.
+1. Preserve and inspect event/timeline contracts, artifact identity, QC, manifest, cache integrity and approval foundations.
+2. Replace generation-oriented request/adapter boundaries with library ingestion and catalogue/selection contracts.
+3. Add per-asset licence/provenance validation and immutable source registration.
+4. Add deterministic asset selection and sample-accurate timeline placement.
+5. Adapt processing, QC, manifest and SpeechMason handoff to selected source assets.
+6. Replace generation-specific tests and preview workflow steps with library-focused tests and safe fixtures.
+7. Verify real supplied/downloaded assets, rights records, event matching and listening approval before production readiness.
 
-## Acceptance gates
-
-- Only Director-approved events can be rendered or acquired.
-- Event identity, scene references, timing, duration, intensity, and provenance are retained.
-- Repeated effects vary in a controlled, reproducible way where appropriate.
-- Complex naturalistic Foley is not replaced by simple tones/noise and labelled production-ready.
-- Every external asset has verifiable rights/provenance evidence.
-- No audio assets or model weights are stored in StorageMason-TS.
-- Temporary cache cleanup is tested.
-- CPU CI verifies contracts, determinism, timing, format, and manifests.
-- Production approval requires human listening review.
-
-
-## Verified implementation status — 2027-01-02
-
-- ProceduralSfxEngineAdapter (alias: ProceduralSfxAdapter) validates Director-approved SfxRequest contracts, supported event categories, duration/intensity/variation capabilities, WAV-only output and the fixed 24 kHz sample rate before rendering.
-- The adapter returns a draft only. The human review approval helper remains the sole path to a final SfxArtifact and re-verifies the audio SHA-256 after QC.
-- The original standard-library renderer consumes approved description, material, environment and perspective metadata; it produces deterministic Foley/ambience draft textures with bounded duration, seeded variation and PCM16 WAV output. Distant/background cues receive a softer, darker balance than close/foreground cues.
-- Latest verified CPU workflow run #53296288640 (run #109) passed 53 tests, generated a 5-second WAV preview and manifest, uploaded the temporary review artifact, and cleaned the local audio cache.
-- Naturalistic production Foley, richer approved-source acquisition and human perceptual approval remain unfinished. Technical QC and deterministic variation do not establish naturalness.
-- Cache integrity, provenance, size limits, expiry and safe cleanup are covered by CI. Audio assets and model weights are not stored in StorageMason-TS or ResourceMason-TS.
+Production readiness requires all of the following: approved event only; suitable existing asset; verified licence/provenance; preserved event/scene/timeline identity; correct timing; valid output and hash; QC pass; human listening approval; and a compatible SpeechMason handoff.
