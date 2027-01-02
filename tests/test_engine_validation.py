@@ -31,19 +31,33 @@ class SfxEngineValidationTests(unittest.TestCase):
             validate_sfx_request(self.request, caps)
 
     def test_artifact_must_reference_same_event(self):
-        artifact = SfxArtifact(Path("footsteps.wav"), "other-event", "sfx-demo",
+        artifact = SfxArtifact(Path("footsteps.wav"), "other-event", "scene-1", 1000, "foley", "sfx-demo",
                                self.provenance, 1500, 24000, self.review)
         with self.assertRaisesRegex(ValueError, "event_id"):
             validate_sfx_artifact(self.request, artifact, self.capabilities)
 
     def test_artifact_must_match_timing_tolerance(self):
-        artifact = SfxArtifact(Path("footsteps.wav"), "event-1", "sfx-demo",
+        artifact = SfxArtifact(Path("footsteps.wav"), "event-1", "scene-1", 1000, "foley", "sfx-demo",
                                self.provenance, 1900, 24000, self.review)
         with self.assertRaisesRegex(ValueError, "tolerance"):
             validate_sfx_artifact(self.request, artifact, self.capabilities)
 
+    def test_artifact_must_match_scene_timeline_and_category(self):
+        wrong_start = SfxArtifact(
+            Path("footsteps.wav"), "event-1", "scene-1", 1200, "foley",
+            "sfx-demo", self.provenance, 1500, 24000, self.review,
+        )
+        with self.assertRaisesRegex(ValueError, "scene/timeline"):
+            validate_sfx_artifact(self.request, wrong_start, self.capabilities)
+        wrong_category = SfxArtifact(
+            Path("footsteps.wav"), "event-1", "scene-1", 1000, "ambience",
+            "sfx-demo", self.provenance, 1500, 24000, self.review,
+        )
+        with self.assertRaisesRegex(ValueError, "category"):
+            validate_sfx_artifact(self.request, wrong_category, self.capabilities)
+
     def test_valid_artifact_passes(self):
-        artifact = SfxArtifact(Path("footsteps.wav"), "event-1", "sfx-demo",
+        artifact = SfxArtifact(Path("footsteps.wav"), "event-1", "scene-1", 1000, "foley", "sfx-demo",
                                self.provenance, 1550, 24000, self.review)
         validate_sfx_artifact(self.request, artifact, self.capabilities)
 
