@@ -137,3 +137,19 @@ def _terms(*values: str | None) -> set[str]:
         if value:
             result.update(re.findall(r"[a-z0-9]+", value.casefold()))
     return result
+
+
+def verify_asset_file(asset, library_root: Path) -> str:
+    """Verify a catalogue path stays in the library root and matches its recorded hash."""
+    root = Path(library_root).resolve()
+    target = (root / asset.path).resolve()
+    try:
+        target.relative_to(root)
+    except ValueError as exc:
+        raise ValueError("asset path escapes the configured library root") from exc
+    if not target.is_file():
+        raise FileNotFoundError(target)
+    digest = file_sha256(target)
+    if asset.sha256 is not None and digest != asset.sha256:
+        raise ValueError("source asset hash changed after catalogue registration")
+    return digest
