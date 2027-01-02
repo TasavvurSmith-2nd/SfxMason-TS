@@ -30,9 +30,9 @@ jobs:
         run: python tools/render_preview.py
         env:
           PYTHONPATH: .
-      - name: Upload temporary listening-review draft
+      - name: Upload temporary listening-review draft and manifest
         uses: actions/upload-artifact@v4
         with:
           name: ${{ github.event.repository.name }}-cpu-audio-draft
-          path: preview-output/*.wav
+          path: preview-output/*
           retention-days: 1
