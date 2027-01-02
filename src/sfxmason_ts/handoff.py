@@ -29,6 +29,12 @@ class SfxHandoffArtifact:
     provenance: AssetProvenance
     review: SfxListeningReview
     source_asset_sha256: str
+    trim_start_ms: int
+    trim_end_ms: int | None
+    fade_in_ms: int
+    fade_out_ms: int
+    gain_db: float
+    looped: bool
 
 
 def _pcm16_source(source: Path, output_dir: Path, stem: str) -> Path:
@@ -106,7 +112,9 @@ def build_handoff_artifacts(
         provenance = replace(asset.provenance, content_sha256=derived.output_sha256)
         artifacts.append(SfxHandoffArtifact(
             derived_path, placement.event_id, placement.scene_id, placement.start_ms,
-            placement.duration_ms, "SfxMason-TS-library-v1", provenance, review, source_hash
+            placement.duration_ms, "SfxMason-TS-library-v1", provenance, review, source_hash,
+            trim_start_ms, trim_start_ms + placement.duration_ms,
+            fade_in_ms, fade_out_ms, float(gain_db), False,
         ))
     return tuple(artifacts)
 
