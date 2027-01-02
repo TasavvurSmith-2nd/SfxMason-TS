@@ -48,7 +48,7 @@ def _pcm16_source(source: Path, output_dir: Path, stem: str) -> Path:
 def build_handoff_artifacts(
     library: SfxLibrary,
     placements: Iterable[SfxPlacement],
-    reviews: Mapping[str, SfxListeningReview],
+    reviews: Mapping[str, SfxListeningReview] | None,
     output_dir: Path,
     *,
     processing_by_event: Mapping[str, Mapping[str, int | float]] | None = None,
