@@ -68,10 +68,10 @@ def stage_audio_archive(archive_path: Path, destination: Path, *,
             if item.file_size and (item.compress_size == 0 or item.file_size / item.compress_size > max_compression_ratio):
                 raise ValueError("archive member compression ratio exceeds safety limit")
             suffix = rel.suffix.casefold()
-            if suffix not in AUDIO_EXTENSIONS and suffix not in SIDECAR_EXTENSIONS:
+            is_sidecar = suffix in SIDECAR_EXTENSIONS or rel.name.casefold() in SIDECAR_FILENAMES
+            if suffix not in AUDIO_EXTENSIONS and not is_sidecar:
                 ignored.append(name)
                 continue
-            is_sidecar = suffix in SIDECAR_EXTENSIONS or rel.name.casefold() in SIDECAR_FILENAMES
             relative_target = (Path("_metadata") / Path(*rel.parts)) if is_sidecar else Path(*rel.parts)
             target = (root / relative_target).resolve()
             try:
