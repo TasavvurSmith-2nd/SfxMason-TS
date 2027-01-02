@@ -130,6 +130,28 @@ class SfxLibraryTests(unittest.TestCase):
         self.assertNotEqual(first.asset_id, second.asset_id)
         self.assertEqual(second, repeated)
 
+    def test_source_media_metadata_survives_catalogue_roundtrip(self):
+        from src.sfxmason_ts.library import load_catalogue
+        with tempfile.TemporaryDirectory() as directory:
+            target = Path(directory) / "catalogue.json"
+            item = SfxAsset(
+                "compressed", "library/ambience.flac", "Rain ambience", "ambience",
+                ("rain",), 12000,
+                AssetProvenance("compressed", "user_provided", "user upload", "permission"),
+                True, True, sha256="c" * 64,
+                listening_review=SfxListeningReview("approved", "Listened.",
+                                                    True, True, False),
+                source_codec_name="flac", source_container_format="flac",
+                source_sample_rate_hz=48000, source_channels=2, source_size_bytes=98765,
+            )
+            write_catalogue(target, SfxLibrary([item]))
+            restored = load_catalogue(target).assets[0]
+            self.assertEqual(restored.source_codec_name, "flac")
+            self.assertEqual(restored.source_container_format, "flac")
+            self.assertEqual(restored.source_sample_rate_hz, 48000)
+            self.assertEqual(restored.source_channels, 2)
+            self.assertEqual(restored.source_size_bytes, 98765)
+
 
 if __name__ == "__main__":
     unittest.main()
