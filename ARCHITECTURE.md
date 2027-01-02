@@ -98,7 +98,7 @@ Original files remain immutable. Trimming, conversion, fades, gain changes or ot
 
 ## Processing and resource policy
 
-- The shared audio handoff baseline remains 24 kHz mono PCM16 WAV unless a verified downstream requirement requires a documented alternative.
+- The shared audio handoff baseline is 24 kHz mono or stereo PCM16 WAV. Local FFmpeg normalization converts compressed or non-24 kHz source audio to this mixer-compatible rate; preserve channel count where supported.
 - Preserve source audio and provenance; do not destructively edit originals.
 - Use bounded temporary caching, verify hashes before use and clean temporary copies safely.
 - Do not place audio assets or model weights in StorageMason-TS.
