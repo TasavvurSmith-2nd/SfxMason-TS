@@ -35,12 +35,13 @@ def _pcm16_source(source: Path, output_dir: Path, stem: str) -> Path:
     try:
         with wave.open(str(source), "rb") as audio:
             if (audio.getcomptype() == "NONE" and audio.getsampwidth() == 2
-                    and audio.getnchannels() in (1, 2) and audio.getnframes() > 0):
+                    and audio.getnchannels() in (1, 2) and audio.getframerate() == 24000
+                    and audio.getnframes() > 0):
                 return source
     except (wave.Error, EOFError):
         pass
     decoded = output_dir / f".{stem}.decoded.wav"
-    decode_to_pcm16_wav(source, decoded)
+    decode_to_pcm16_wav(source, decoded, sample_rate_hz=24000)
     return decoded
 
 
