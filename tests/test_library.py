@@ -85,6 +85,14 @@ class SfxLibraryTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 load_catalogue(target)
 
+    def test_duplicate_content_hashes_are_reported_without_mutation(self):
+        from src.sfxmason_ts.library import duplicate_asset_hashes
+        library = SfxLibrary([asset("copy-a"), asset("copy-b")])
+        before = tuple(item.asset_id for item in library.assets)
+        duplicates = duplicate_asset_hashes(library)
+        self.assertEqual(duplicates, {"a" * 64: ("copy-a", "copy-b")})
+        self.assertEqual(tuple(item.asset_id for item in library.assets), before)
+
 
 if __name__ == "__main__":
     unittest.main()
