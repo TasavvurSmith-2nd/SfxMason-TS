@@ -87,6 +87,8 @@ def validate_sfx_artifact(request: SfxRequest, artifact: SfxArtifact,
         raise ValueError("artifact sample rate does not match request")
     if not artifact.provenance.source.strip() or not artifact.provenance.license_or_permission.strip():
         raise ValueError("artifact provenance and rights evidence are required")
+    if not artifact.provenance.content_sha256:
+        raise ValueError("artifact output SHA-256 is required in provenance")
     if request.event.duration_ms is not None and abs(
         artifact.duration_ms - request.event.duration_ms
     ) > request.event.tolerance_ms:
