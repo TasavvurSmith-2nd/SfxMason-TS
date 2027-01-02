@@ -32,19 +32,19 @@ class SfxEngineValidationTests(unittest.TestCase):
 
     def test_artifact_must_reference_same_event(self):
         artifact = SfxArtifact(Path("footsteps.wav"), "other-event", "sfx-demo",
-                               self.provenance, 1500, 48000, self.review)
+                               self.provenance, 1500, 24000, self.review)
         with self.assertRaisesRegex(ValueError, "event_id"):
             validate_sfx_artifact(self.request, artifact, self.capabilities)
 
     def test_artifact_must_match_timing_tolerance(self):
         artifact = SfxArtifact(Path("footsteps.wav"), "event-1", "sfx-demo",
-                               self.provenance, 1900, 48000, self.review)
+                               self.provenance, 1900, 24000, self.review)
         with self.assertRaisesRegex(ValueError, "tolerance"):
             validate_sfx_artifact(self.request, artifact, self.capabilities)
 
     def test_valid_artifact_passes(self):
         artifact = SfxArtifact(Path("footsteps.wav"), "event-1", "sfx-demo",
-                               self.provenance, 1550, 48000, self.review)
+                               self.provenance, 1550, 24000, self.review)
         validate_sfx_artifact(self.request, artifact, self.capabilities)
 
 
