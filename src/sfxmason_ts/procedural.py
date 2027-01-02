@@ -104,10 +104,20 @@ class ProceduralSfxRenderer:
                         value += mid_state * 0.42 + high_noise * 0.28
                 else:
                     if any(word in description for word in ("step", "foot", "walk", "run")):
+                        step_index = int(t / step_period)
                         phase = (t % step_period) / step_period
                         pulse = math.exp(-phase * 22.0) if phase < 0.22 else 0.0
+                        # Alternate left/right foot weight and add a short heel transient.
+                        foot_weight = 1.0 if step_index % 2 == 0 else 0.84
+                        heel = math.exp(-phase * 75.0) if phase < 0.12 else 0.0
                         thump = math.sin(2 * math.pi * (72.0 + 13.0 * math.sin(t * 1.7)) * t)
-                        value = (thump * 0.38 + high_noise * 0.62 + noise * 0.08) * pulse
+                        scrape_phase = max(0.0, phase - 0.12)
+                        scrape = math.exp(-scrape_phase * 8.0) if 0.12 <= phase < 0.48 else 0.0
+                        value = foot_weight * (
+                            (thump * 0.38 + high_noise * 0.62 + noise * 0.08) * pulse
+                            + low_noise * 0.12 * heel
+                            + high_noise * 0.16 * scrape
+                        )
                     elif any(word in description for word in ("knock", "impact", "hit", "slam")):
                         decay = math.exp(-t * 10.0)
                         value = (mid_state * 0.65 + math.sin(2 * math.pi * 92.0 * t) * 0.38) * decay
