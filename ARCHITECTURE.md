@@ -143,7 +143,7 @@ Do not store audio assets or model weights in StorageMason-TS. Use temporary, si
 
 - ProceduralSfxEngineAdapter (alias: ProceduralSfxAdapter) validates Director-approved SfxRequest contracts, supported event categories, duration/intensity/variation capabilities, WAV-only output and the fixed 24 kHz sample rate before rendering.
 - The adapter returns a draft only. The human review approval helper remains the sole path to a final SfxArtifact and re-verifies the audio SHA-256 after QC.
-- The original standard-library renderer consumes approved description, material and environment metadata; it produces deterministic Foley/ambience draft textures with bounded duration, seeded variation and PCM16 WAV output.
-- Latest verified CPU workflow run #53295548791 (run #104) passed 52 tests, generated a 5-second WAV preview and manifest, uploaded the temporary review artifact, and cleaned the local audio cache.
+- The original standard-library renderer consumes approved description, material, environment and perspective metadata; it produces deterministic Foley/ambience draft textures with bounded duration, seeded variation and PCM16 WAV output. Distant/background cues receive a softer, darker balance than close/foreground cues.
+- Latest verified CPU workflow run #53296288640 (run #109) passed 53 tests, generated a 5-second WAV preview and manifest, uploaded the temporary review artifact, and cleaned the local audio cache.
 - Naturalistic production Foley, richer approved-source acquisition and human perceptual approval remain unfinished. Technical QC and deterministic variation do not establish naturalness.
 - Cache integrity, provenance, size limits, expiry and safe cleanup are covered by CI. Audio assets and model weights are not stored in StorageMason-TS or ResourceMason-TS.
