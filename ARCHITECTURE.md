@@ -142,7 +142,10 @@ Do not store audio assets or model weights in StorageMason-TS. Use temporary, si
 ## Verified implementation status — 2027-01-02
 
 - `ProceduralSfxEngineAdapter` validates Director-approved SfxRequest contracts, WAV-only output and the fixed 24 kHz handoff rate before invoking the renderer.
-- The renderer supports deterministic foley and ambience drafts, with seeded variation, alternating heel-weight/ground-scrape footstep textures, rain/water droplets, wind layers, bounded duration and PCM16 output.
+- The renderer supports deterministic foley and ambience drafts, with seeded variation, alternating heel-weight/ground-scrape footstep textures with surface-aware gravel/wood/grass/snow/water variants, rain/water droplets, wind layers, bounded duration and PCM16 output.
 - The latest Actions preview run #54 generated a 5-second rain/wind WAV. Technical QC passed at 24 kHz mono PCM16, RMS −7.80 dBFS, with no clipped samples.
 - `SfxDraft` remains explicitly pending listening review. The adapter does not bypass the approval gate; only a human-approved SfxListeningReview can create a final SfxArtifact; the approval gate re-hashes actual WAV bytes after QC and rejects post-render modification.
-- Naturalistic Foley, richer external-source acquisition, and perceptual approval remain unfinished. The repository-owned `LocalAssetCache` now enforces cache-root containment, aggregate size caps, SHA-256/provenance integrity, provenance-bound safe cleanup and expiry metadata; these lifecycle behaviours are covered by passing CPU CI tests (46 tests passed in the latest run). No assets or model weights are stored in StorageMason-TS or ResourceMason-TS.
+- Naturalistic Foley, richer external-source acquisition, and perceptual approval remain unfinished. The repository-owned `LocalAssetCache` now enforces cache-root containment, aggregate size caps, SHA-256/provenance integrity, provenance-bound safe cleanup and expiry metadata; these lifecycle behaviours are covered by passing CPU CI tests (47 tests passed in the latest run). No assets or model weights are stored in StorageMason-TS or ResourceMason-TS.
+
+
+Latest verified CPU workflow run #53286552798 passed all 47 tests, generated and uploaded a five-second WAV draft and manifest, and removed the temporary local audio asset after upload. Surface-aware variations are technical draft improvements, not human-approved naturalistic Foley.
