@@ -39,7 +39,7 @@ class LocalAssetCacheTests(unittest.TestCase):
             inside = root / "inside.wav"
             inside.write_bytes(b"before")
             asset = cache.register("x", inside, provenance, now_epoch=1000)
-            inside.write_bytes(b"after")
+            inside.write_bytes(b"after!")
             with self.assertRaisesRegex(ValueError, "SHA-256 changed"):
                 cache.verify(asset, now_epoch=1010)
 
