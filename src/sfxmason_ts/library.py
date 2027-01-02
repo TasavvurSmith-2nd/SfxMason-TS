@@ -107,7 +107,6 @@ class SfxLibrary:
 
     def find_matches(self, event: SoundEvent) -> tuple[SfxAsset, ...]:
         """Return eligible assets ranked by explicit semantic overlap, stably."""
-        event_terms = _terms(event.description, event.category, event.material, event.environment)
         ranked: list[tuple[int, str, SfxAsset]] = []
         for asset in self._assets.values():
             if (not asset.rights_verified
