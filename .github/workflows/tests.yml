@@ -1,4 +1,4 @@
-name: Contract tests
+name: Contract tests and CPU audio preview
 
 on:
   push:
@@ -17,7 +17,7 @@ jobs:
       - name: Initialize SHA-256 Git checkout
         run: |
           git init --object-format=sha256
-          git remote add origin "https://github.com/${{ github.repository }}.git"
+          git remote add origin "${{ github.server_url }}/${{ github.repository }}.git"
           git fetch --no-tags --depth=1 origin "${{ github.ref }}"
           git checkout --detach FETCH_HEAD
       - name: Set up Python
@@ -26,3 +26,11 @@ jobs:
           python-version: "3.11"
       - name: Run standard-library unit tests
         run: python -m unittest discover -s tests -v
+      - name: Generate short CPU audio draft for human review
+        run: python tools/render_preview.py
+      - name: Upload temporary listening-review draft
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ github.event.repository.name }}-cpu-audio-draft
+          path: preview-output/*.wav
+          retention-days: 1
