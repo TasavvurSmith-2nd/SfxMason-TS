@@ -8,8 +8,9 @@ import zipfile
 
 
 AUDIO_EXTENSIONS = {".wav", ".mp3", ".flac", ".ogg", ".m4a", ".aac"}
-SIDECAR_EXTENSIONS = {".txt", ".md", ".json", ".pdf"}
-SIDECAR_FILENAMES = {"license", "copying", "notice", "attribution", "readme", "credits"}
+SIDECAR_EXTENSIONS = {".txt", ".md", ".json", ".pdf", ".html", ".htm", ".csv", ".xml"}
+SIDECAR_FILENAMES = {"license", "licenses", "copying", "notice", "attribution",
+                     "readme", "credits", "copyright"}
 DEFAULT_MAX_FILES = 500
 DEFAULT_MAX_MEMBER_BYTES = 250 * 1024 * 1024
 DEFAULT_MAX_TOTAL_BYTES = 1024 * 1024 * 1024
