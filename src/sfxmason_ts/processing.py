@@ -105,14 +105,20 @@ def process_pcm16_wav(
                 for out_start in range(0, output_frames, block_frames):
                     count = min(block_frames, output_frames - out_start)
                     source_start = start + (out_start % trimmed_frames if loop_duration_ms is not None else out_start)
-                    available = min(count, end - source_start)
-                    reader.setpos(source_start)
-                    raw = reader.readframes(available)
-                    values = list(struct.unpack("<" + "h" * (len(raw) // 2), raw))
-                    if available < count:
-                        reader.setpos(start)
-                        raw_tail = reader.readframes(count - available)
-                        values.extend(struct.unpack("<" + "h" * (len(raw_tail) // 2), raw_tail))
+                    values = []
+                    remaining = count
+                    cursor = source_start
+                    while remaining:
+                        segment = min(remaining, end - cursor)
+                        reader.setpos(cursor)
+                        raw = reader.readframes(segment)
+                        decoded = struct.unpack("<" + "h" * (len(raw) // 2), raw)
+                        values.extend(decoded)
+                        consumed = len(decoded) // channels
+                        if consumed <= 0:
+                            raise ValueError("source WAV ended unexpectedly during processing")
+                        remaining -= consumed
+                        cursor = start
                     expected_samples = count * channels
                     if len(values) != expected_samples:
                         raise ValueError("source WAV ended unexpectedly during processing")
