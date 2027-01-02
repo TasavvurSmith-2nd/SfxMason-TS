@@ -40,6 +40,9 @@ class SfxRequest:
 class SfxArtifact:
     path: Path
     event_id: str
+    scene_id: str
+    start_ms: int
+    category: str
     engine_id: str
     provenance: AssetProvenance
     duration_ms: int
@@ -47,8 +50,10 @@ class SfxArtifact:
     review: SfxListeningReview
 
     def __post_init__(self) -> None:
-        if not self.event_id or not self.engine_id or not self.path.name:
-            raise ValueError("event_id, engine_id and artifact path are required")
+        if not self.event_id or not self.scene_id or not self.category or not self.engine_id or not self.path.name:
+            raise ValueError("event, scene, category, engine and artifact path metadata are required")
+        if isinstance(self.start_ms, bool) or not isinstance(self.start_ms, int) or self.start_ms < 0:
+            raise ValueError("artifact start_ms must be a non-negative integer")
         if self.duration_ms <= 0 or self.sample_rate_hz <= 0:
             raise ValueError("audio duration and sample rate must be positive")
         if self.review.status != "approved":
@@ -83,6 +88,10 @@ def validate_sfx_artifact(request: SfxRequest, artifact: SfxArtifact,
         raise ValueError("artifact engine_id does not match selected engine")
     if artifact.event_id != request.event.event_id:
         raise ValueError("artifact event_id does not match approved event")
+    if artifact.scene_id != request.event.scene_id or artifact.start_ms != request.event.start_ms:
+        raise ValueError("artifact scene/timeline metadata does not match approved event")
+    if artifact.category != request.event.category:
+        raise ValueError("artifact category does not match approved event")
     if artifact.sample_rate_hz != request.sample_rate_hz:
         raise ValueError("artifact sample rate does not match request")
     if not artifact.provenance.source.strip() or not artifact.provenance.license_or_permission.strip():
