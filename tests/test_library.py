@@ -1,0 +1,57 @@
+import tempfile
+import unittest
+from pathlib import Path
+
+from src.sfxmason_ts.contracts import AssetProvenance, SoundEvent
+from src.sfxmason_ts.library import SfxAsset, SfxLibrary, file_sha256, write_catalogue
+
+
+def asset(asset_id="steps-leaves", approved=True):
+    return SfxAsset(asset_id, "library/steps.wav", "Footsteps on dry leaves",
+                    "footsteps", ("walking", "leaves", "outdoor"), 2400,
+                    AssetProvenance(asset_id, "user_provided", "user upload", "user permission"),
+                    True, approved, "leaves", "outdoor", "a" * 64)
+
+
+class SfxLibraryTests(unittest.TestCase):
+    def test_matching_is_ranked_and_stable(self):
+        library = SfxLibrary([asset("z-leaves"), asset("a-leaves")])
+        event = SoundEvent("e1", "s1", "footsteps on leaves", "footsteps", 500, True,
+                           duration_ms=1800, material="leaves", environment="outdoor")
+        self.assertEqual([x.asset_id for x in library.find_matches(event)],
+                         ["a-leaves", "z-leaves"])
+
+    def test_unreviewed_asset_is_placed_but_flagged_for_human_review(self):
+        library = SfxLibrary([asset(approved=False)])
+        event = SoundEvent("e1", "s1", "footsteps leaves", "footsteps", 500, True)
+        placement = library.place(event, 5000)
+        self.assertEqual(placement.asset_id, "steps-leaves")
+        self.assertTrue(placement.review_required)
+
+    def test_no_match_fails_closed(self):
+        library = SfxLibrary([asset()])
+        event = SoundEvent("e2", "s1", "glass shattering", "impact", 0, True)
+        with self.assertRaises(LookupError):
+            library.place(event, 5000)
+
+    def test_duplicate_ids_rejected(self):
+        with self.assertRaises(ValueError):
+            SfxLibrary([asset(), asset()])
+
+    def test_catalogue_export_is_deterministic(self):
+        with tempfile.TemporaryDirectory() as directory:
+            target = Path(directory) / "catalogue.json"
+            write_catalogue(target, SfxLibrary([asset()]))
+            first = target.read_bytes()
+            write_catalogue(target, SfxLibrary([asset()]))
+            self.assertEqual(first, target.read_bytes())
+
+    def test_hash_helper(self):
+        with tempfile.TemporaryDirectory() as directory:
+            target = Path(directory) / "sample.bin"
+            target.write_bytes(b"sample")
+            self.assertEqual(len(file_sha256(target)), 64)
+
+
+if __name__ == "__main__":
+    unittest.main()
