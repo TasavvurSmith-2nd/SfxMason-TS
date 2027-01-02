@@ -1,4 +1,6 @@
 import json
+import shutil
+import subprocess
 import struct
 import tempfile
 import unittest
@@ -175,6 +177,38 @@ class SfxIngestionTests(unittest.TestCase):
             with wave.open(str(output), "rb") as audio:
                 values = struct.unpack("<" + "h" * 50, audio.readframes(50))
             self.assertEqual(values, (500,) * 50)
+
+    @unittest.skipUnless(shutil.which("ffmpeg") and shutil.which("ffprobe"),
+                         "local FFmpeg/FFprobe tools are not installed")
+    def test_real_local_flac_probe_and_24khz_decode(self):
+        import hashlib
+        import subprocess
+        from src.sfxmason_ts.decode import decode_to_pcm16_wav
+        from src.sfxmason_ts.media_probe import probe_compressed_audio
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source_wav = root / "source.wav"
+            compressed = root / "source.flac"
+            decoded = root / "decoded.wav"
+            with wave.open(str(source_wav), "wb") as audio:
+                audio.setnchannels(1)
+                audio.setsampwidth(2)
+                audio.setframerate(48000)
+                audio.writeframes(struct.pack("<h", 1200) * 12000)
+            original_hash = hashlib.sha256(source_wav.read_bytes()).hexdigest()
+            subprocess.run([shutil.which("ffmpeg"), "-nostdin", "-v", "error",
+                            "-y", "-i", str(source_wav), "-c:a", "flac",
+                            str(compressed)], check=True, capture_output=True, timeout=30)
+            metadata = probe_compressed_audio(compressed)
+            self.assertEqual(metadata["codec_name"], "flac")
+            info = decode_to_pcm16_wav(compressed, decoded)
+            self.assertEqual(info.sample_rate_hz, 24000)
+            self.assertEqual(info.channels, 1)
+            self.assertEqual(info.duration_ms, 250)
+            self.assertEqual(hashlib.sha256(source_wav.read_bytes()).hexdigest(), original_hash)
+            with wave.open(str(decoded), "rb") as audio:
+                self.assertEqual(audio.getframerate(), 24000)
+                self.assertEqual(audio.getsampwidth(), 2)
 
 
 if __name__ == "__main__":
