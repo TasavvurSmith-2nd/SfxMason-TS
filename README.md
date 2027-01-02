@@ -41,7 +41,7 @@ Preserve and study MOSS-SoundEffect v2.0 and all other candidates already listed
 Check event/timing correctness, continuity, variation, clipping, silence, corrupt files, sample-rate/channel assumptions and perceptual suitability. Preserve source/model versions and exact licenses/attribution for generated or acquired material. A successful render is not production approval.
 
 ## Verified repository status
-The phase-1-foundation branch contains initial Director-approved event and asset-provenance contracts, unit tests and a lightweight CPU-only workflow. The initial unit tests passed in GitHub Actions. These are contract foundations only: no SFX generation/acquisition engine or production-quality SFX output is implemented or approved.
+The phase-1-foundation branch contains Director-approved event/provenance contracts, an original standard-library CPU procedural renderer for deterministic Foley/ambience WAV drafts, and a PCM16 WAV technical-QC inspector (duration, sample rate, peak, clipping, silence, frame count and SHA-256). GitHub Actions verifies actual generated WAV frames and QC behaviour. The renderer is deliberately a draft acoustic sketch, not naturalistic production Foley; human listening review remains mandatory. No production-grade naturalistic SFX generation engine is approved yet.
 
 ## Preserved candidate research list — reference only
 
