@@ -1,3 +1,4 @@
+from dataclasses import replace
 import hashlib
 import tempfile
 import unittest
@@ -72,6 +73,31 @@ class LocalAssetCacheTests(unittest.TestCase):
                 now_epoch=1002,
             )
             self.assertEqual(second.size_bytes, 5)
+
+    def test_cleanup_refuses_unregistered_or_modified_files(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            cache = LocalAssetCache(AssetCachePolicy(root, max_bytes=1024, ttl_seconds=60))
+            original = root / "original.wav"
+            original.write_bytes(b"verified")
+            asset = cache.register(
+                "safe-cleanup", original,
+                AssetProvenance("safe-cleanup", "procedural", "renderer", "original"),
+                now_epoch=1000,
+            )
+            unrelated = root / "unrelated.wav"
+            unrelated.write_bytes(b"keep-this")
+            forged = replace(asset, path=unrelated)
+            self.assertFalse(cache.cleanup(forged))
+            self.assertTrue(unrelated.exists())
+
+            original.write_bytes(b"tampered")
+            with self.assertRaisesRegex(ValueError, "modified cached asset"):
+                cache.cleanup(asset)
+            self.assertTrue(original.exists())
+            original.write_bytes(b"verified")
+            self.assertTrue(cache.cleanup(asset))
+            self.assertFalse(original.exists())
 
     def test_rejects_outside_path_and_changed_asset_bytes(self):
         with tempfile.TemporaryDirectory() as tmp, tempfile.TemporaryDirectory() as outside:
