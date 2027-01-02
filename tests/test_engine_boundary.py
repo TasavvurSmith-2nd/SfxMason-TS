@@ -13,6 +13,7 @@ class SfxBoundaryTests(unittest.TestCase):
     def test_request_accepts_approved_event(self):
         event = SoundEvent("e1", "s1", "rain", "ambience", 0, True)
         self.assertEqual(SfxRequest(event).output_format, "wav")
+        self.assertEqual(SfxRequest(event).sample_rate_hz, 24000)
 
     def test_capabilities_require_categories(self):
         with self.assertRaises(ValueError):
