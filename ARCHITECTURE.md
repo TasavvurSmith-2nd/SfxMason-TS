@@ -108,7 +108,7 @@ Original files remain immutable. Trimming, conversion, fades, gain changes or ot
 
 ## Current implementation note
 
-The local ingestion foundation safely stages audio members from ZIP archives (WAV/MP3/FLAC/OGG/M4A/AAC), rejects path traversal, links, encrypted entries and oversized archives, and reports ignored non-audio files. Metadata inspection/registration currently accepts uncompressed PCM WAV (mono/stereo, 8/16/24/32-bit) and records duration, sample rate, channels, size and SHA-256 without modifying the source. MP3/FLAC/OGG/M4A/AAC decoding and metadata registration remain pending. Registration starts listening review as pending. Technical inspection does not replace event-relevance or human listening approval.
+The local ingestion foundation safely stages WAV/MP3/FLAC/OGG/M4A/AAC members from ZIP archives, rejects path traversal, links, encrypted entries and oversized archives, and reports ignored non-audio files. FFprobe inspects WAV and supported compressed formats; registration records source duration, sample rate, channels, size and SHA-256 without modifying originals. At handoff, local FFmpeg decodes compressed or non-24 kHz sources to 24 kHz PCM16 WAV, then non-destructive event-length processing and technical WAV QC run before an artifact is emitted. Registration and handoff both preserve source hashes; listening review remains mandatory and technical inspection does not replace event relevance or human approval.
 
 ## Migration and acceptance gates
 
