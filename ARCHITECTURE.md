@@ -4,7 +4,7 @@
 
 The approved Phase 1 direction is a curated, reusable sound-effects library plus event-aware selection and timeline assembly. Procedural SFX generation is superseded and is not part of the target architecture. This document supersedes older generation-oriented descriptions in this file.
 
-Implementation migration has not yet been completed. Existing procedural code and tests remain in the repository temporarily as legacy material until replacement contracts and tests are in place. Do not interpret their presence or passing results as proof that the library-first design is implemented.
+The procedural renderer, generation adapters, generation-only tests and preview utilities have been retired from phase-1-foundation. The approved-event contract, provenance model, initial catalogue/matcher, timeline placement and versioned handoff manifest are now implemented with deterministic unit tests. Real-asset ingestion/decoding, derived-copy processing, full QC gating and production handoff verification remain pending.
 
 ## Governing boundaries
 
