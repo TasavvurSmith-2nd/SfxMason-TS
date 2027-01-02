@@ -70,8 +70,11 @@ class SfxHandoffTests(unittest.TestCase):
             placement = library.place(event, 1000)
             review = SfxListeningReview("approved", "Listened and approved.",
                                         True, True, False)
-            artifacts = build_handoff_artifacts(library, [placement],
-                                                  {"steps": review}, root / "handoff")
+            artifacts = build_handoff_artifacts(
+                library, [placement], {"steps": review}, root / "handoff",
+                processing_by_event={"event-1": {"fade_in_ms": 40,
+                                                  "fade_out_ms": 40, "gain_db": -3.0}},
+            )
             self.assertEqual(len(artifacts), 1)
             artifact = artifacts[0]
             self.assertEqual(artifact.duration_ms, 400)
@@ -80,6 +83,9 @@ class SfxHandoffTests(unittest.TestCase):
                              hashlib.sha256(artifact.path.read_bytes()).hexdigest())
             with wave.open(str(artifact.path), "rb") as audio:
                 self.assertEqual(audio.getnframes(), 9600)
+                samples = struct.unpack("<" + "h" * 9600, audio.readframes(9600))
+                self.assertLess(abs(samples[0]), abs(samples[4800]))
+                self.assertLess(abs(samples[-1]), abs(samples[4800]))
 
     def test_handoff_resamples_non_24khz_source_to_mixer_contract(self):
         import hashlib
